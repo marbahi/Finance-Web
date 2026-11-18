@@ -40,7 +40,9 @@ export default function Transactions() {
   const [sortField, setSortField] = useState('date')
   const [sortDir, setSortDir] = useState('desc')
   const [page, setPage] = useState(1)
-  const [isMobile, setIsMobile] = useState(false)
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  )
   const [showModal, setShowModal] = useState(false)
   const [editId, setEditId] = useState(null)
   const [deleteId, setDeleteId] = useState(null)
@@ -49,11 +51,6 @@ export default function Transactions() {
 
   const allCategories = useMemo(() => categories.map(c => c.name), [categories])
   const walletNames = useMemo(() => wallets.map(w => w.name), [wallets])
-  const subcategoryList = useMemo(() => {
-    const set = new Set()
-    categories.forEach(c => c.subcategories?.forEach(s => set.add(s)))
-    return [...set]
-  }, [categories])
   const firstExpenseCat = useMemo(() => categories.find(c => c.type === 'expense')?.name || allCategories[0] || '', [categories, allCategories])
   const firstWallet = walletNames[0] || ''
   const secondWallet = walletNames[1] || walletNames[0] || ''
@@ -62,6 +59,12 @@ export default function Transactions() {
     date: todayStr, type: 'expense', note: '', memo: '', category: firstExpenseCat,
     subcategory: '', amount: '', wallet: firstWallet, transferWallet: secondWallet,
   })
+
+  const subcategoryList = useMemo(() => {
+    if (!form.category) return []
+    const cat = categories.find(c => c.name === form.category && c.type === form.type)
+    return cat?.subcategories || []
+  }, [categories, form.category, form.type])
 
   const categoryOptions = useMemo(
     () => categories.filter(c => c.type === form.type).map(c => c.name),
@@ -87,6 +90,17 @@ export default function Transactions() {
     mq.addEventListener('change', handler)
     return () => mq.removeEventListener('change', handler)
   }, [])
+
+  useEffect(() => {
+    if (showModal || deleteId) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [showModal, deleteId])
 
   const perPage = 15
 
@@ -135,20 +149,35 @@ export default function Transactions() {
   }
 
   function onTypeChange(newType) {
-    const valid = categories.filter(c => c.type === newType).map(c => c.name)
+    if (newType === 'transfer') {
+      setForm(f => ({
+        ...f,
+        type: newType,
+        category: '',
+        subcategory: '',
+      }))
+      return
+    }
+    const validCats = categories.filter(c => c.type === newType)
+    const validNames = validCats.map(c => c.name)
+    const nextCat = validNames.includes(form.category) ? form.category : (validNames[0] || '')
+    const catObj = validCats.find(c => c.name === nextCat)
+    const validSubs = catObj?.subcategories || []
     setForm(f => ({
       ...f,
       type: newType,
-      category: valid.includes(f.category) ? f.category : (valid[0] || ''),
+      category: nextCat,
+      subcategory: validSubs.includes(f.subcategory) ? f.subcategory : '',
     }))
   }
 
   function openAdd() {
     setEditId(null)
-    const validCats = categories.filter(c => c.type === 'expense').map(c => c.name)
+    const validCats = categories.filter(c => c.type === 'expense')
+    const firstCat = validCats[0]?.name || firstExpenseCat || ''
     setForm({
       date: todayStr, type: 'expense', note: '', memo: '',
-      category: validCats[0] || firstExpenseCat || '',
+      category: firstCat,
       subcategory: '', amount: '',
       wallet: firstWallet || '',
       transferWallet: secondWallet || '',
@@ -238,7 +267,7 @@ export default function Transactions() {
   }
 
   return (
-    <div className="p-5 font-sans space-y-5">
+    <div className="p-5 font-sans space-y-5 pb-24 md:pb-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -292,7 +321,7 @@ export default function Transactions() {
         )}
 
         {/* Period Buttons */}
-        <div className="flex gap-1 bg-white border border-gray-200 rounded-lg p-0.5 w-full">
+        <div className="flex gap-1 bg-white border border-gray-200 rounded-lg p-0.5 w-full overflow-x-auto max-w-full">
           {[
             { key: 'all', label: 'Semua' },
             { key: 'today', label: 'Hari Ini' },
@@ -307,10 +336,10 @@ export default function Transactions() {
           ))}
         </div>
         {period === 'custom' && (
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
             <input type="date" value={customStart} onChange={e => { setCustomStart(e.target.value); setPage(1) }}
               className="w-full min-w-0 px-2 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
-            <span className="text-sm text-gray-400 text-center shrink-0">–</span>
+            <span className="text-sm text-gray-400 text-center shrink-0 hidden sm:inline">–</span>
             <input type="date" value={customEnd} onChange={e => { setCustomEnd(e.target.value); setPage(1) }}
               className="w-full min-w-0 px-2 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
           </div>
@@ -353,9 +382,9 @@ export default function Transactions() {
                   <p className="text-xs text-gray-400 mt-0.5">{formatDate(t.date)}</p>
                 </div>
               </div>
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
-                <p className="text-xs text-gray-400 truncate">{t.wallet}{t.transferWallet ? ` → ${t.transferWallet}` : ''}</p>
-                <div className="flex gap-1">
+              <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50 gap-2">
+                <p className="text-xs text-gray-400 truncate min-w-0">{t.wallet}{t.transferWallet ? ` → ${t.transferWallet}` : ''}</p>
+                <div className="flex gap-1 shrink-0">
                   <button onClick={() => openEdit(t)} className="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
                     <PencilSimple size={14} />
                   </button>
@@ -374,7 +403,7 @@ export default function Transactions() {
         /* Desktop table */
         <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50/50">
                   <th onClick={() => toggleSort('date')} className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-700">
@@ -496,7 +525,16 @@ export default function Transactions() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-sm font-medium text-gray-700 mb-1.5 block">Kategori</label>
-                  <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
+                  <select value={form.category} onChange={e => {
+                    const newCat = e.target.value
+                    const catObj = categories.find(c => c.name === newCat && c.type === form.type)
+                    const validSubs = catObj?.subcategories || []
+                    setForm(f => ({
+                      ...f,
+                      category: newCat,
+                      subcategory: validSubs.includes(f.subcategory) ? f.subcategory : '',
+                    }))
+                  }}
                     className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
                     {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>

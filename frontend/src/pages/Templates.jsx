@@ -14,18 +14,18 @@ export default function Templates() {
   const [search, setSearch] = useState('')
   const [usingId, setUsingId] = useState(null)
 
-  const categoryList = useMemo(() => categories.map(c => c.name), [categories])
-  const subcategoryList = useMemo(() => {
-    const set = new Set()
-    categories.forEach(c => c.subcategories?.forEach(s => set.add(s)))
-    return [...set]
-  }, [categories])
-  const walletList = useMemo(() => wallets.map(w => w.name), [wallets])
-
   const [form, setForm] = useState({
-    name: '', type: 'expense', amount: '', category: categoryList[0] || '',
-    subcategory: '', wallet: walletList[0] || '', memo: '',
+    name: '', type: 'expense', amount: '', category: '',
+    subcategory: '', wallet: '', memo: '',
   })
+
+  const categoryList = useMemo(() => categories.filter(c => c.type === form.type).map(c => c.name), [categories, form.type])
+  const subcategoryList = useMemo(() => {
+    if (!form.category) return []
+    const cat = categories.find(c => c.name === form.category && c.type === form.type)
+    return cat?.subcategories || []
+  }, [categories, form.category, form.type])
+  const walletList = useMemo(() => wallets.map(w => w.name), [wallets])
 
   const filtered = templates.filter(t =>
     !search || t.name.toLowerCase().includes(search.toLowerCase()) || (t.category || '').toLowerCase().includes(search.toLowerCase())
@@ -206,7 +206,19 @@ export default function Templates() {
                     { key: 'expense', label: 'Pengeluaran' },
                     { key: 'income', label: 'Pemasukan' },
                   ].map(t => (
-                    <button key={t.key} onClick={() => setForm(f => ({ ...f, type: t.key }))}
+                    <button key={t.key} onClick={() => {
+                      const validCats = categories.filter(c => c.type === t.key)
+                      const validNames = validCats.map(c => c.name)
+                      const nextCat = validNames.includes(form.category) ? form.category : (validNames[0] || '')
+                      const catObj = validCats.find(c => c.name === nextCat)
+                      const validSubs = catObj?.subcategories || []
+                      setForm(f => ({
+                        ...f,
+                        type: t.key,
+                        category: nextCat,
+                        subcategory: validSubs.includes(f.subcategory) ? f.subcategory : '',
+                      }))
+                    }}
                       className={`px-3 py-2 text-sm rounded-lg border transition-colors ${
                         form.type === t.key ? 'border-gray-900 bg-gray-50 text-gray-900 font-medium'
                           : 'border-gray-200 text-gray-500 hover:border-gray-300'
@@ -223,7 +235,16 @@ export default function Templates() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-sm font-medium text-gray-700 mb-1.5 block">Kategori</label>
-                  <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
+                  <select value={form.category} onChange={e => {
+                    const newCat = e.target.value
+                    const targetCat = categories.find(c => c.name === newCat && c.type === form.type)
+                    const validSubs = targetCat?.subcategories || []
+                    setForm(f => ({
+                      ...f,
+                      category: newCat,
+                      subcategory: validSubs.includes(f.subcategory) ? f.subcategory : '',
+                    }))
+                  }}
                     className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
                     {categoryList.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>

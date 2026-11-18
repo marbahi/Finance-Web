@@ -20,7 +20,8 @@ vi.mock('../../data/DummyContext', () => ({
     ],
     categories: [
       { id: 1, name: 'Makanan', type: 'expense', color: '#dc2626', subcategories: ['Makan Siang'] },
-      { id: 2, name: 'Gaji', type: 'income', color: '#059669', subcategories: [] },
+      { id: 2, name: 'Hiburan', type: 'expense', color: '#2563eb', subcategories: ['Streaming', 'Film'] },
+      { id: 3, name: 'Gaji', type: 'income', color: '#059669', subcategories: [] },
     ],
     wallets: [
       { id: 1, name: 'Tunai', type: 'cash', balance: 500000, color: '#2563eb' },
@@ -70,5 +71,24 @@ describe('Transactions', () => {
     expect(mocks.createTransaction).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'transfer', category: '', amount: 50000 }),
     )
+  })
+
+  it('subkategori yang muncul pada modal input hanya sesuai dengan kategori yang dipilih', async () => {
+    const user = userEvent.setup()
+    render(<MemoryRouter><Transactions /></MemoryRouter>)
+
+    await user.click(screen.getByRole('button', { name: /tambah transaksi/i }))
+
+    // Default category adalah Makanan
+    expect(screen.getByRole('option', { name: 'Makan Siang' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Streaming' })).not.toBeInTheDocument()
+
+    // Ubah kategori ke Hiburan
+    const categorySelect = screen.getByDisplayValue('Makanan')
+    await user.selectOptions(categorySelect, 'Hiburan')
+
+    // Sekarang Streaming harus ada, Makan Siang tidak boleh ada
+    expect(screen.getByRole('option', { name: 'Streaming' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Makan Siang' })).not.toBeInTheDocument()
   })
 })

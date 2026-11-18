@@ -94,7 +94,7 @@ export default function Wallets() {
   }
 
   return (
-    <div className="p-5 font-sans space-y-5">
+    <div className="p-5 font-sans space-y-5 pb-24 md:pb-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

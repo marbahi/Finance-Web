@@ -100,7 +100,7 @@ export default function Layout() {
   )
 
   return (
-    <div className="flex h-screen bg-gray-50 font-sans">
+    <div className="flex h-screen h-dvh bg-gray-50 font-sans overflow-hidden">
       {/* Desktop sidebar (always visible) */}
       <aside className="hidden md:flex w-56 bg-white border-r border-gray-200 flex-col shrink-0">
         {sidebarContent}
@@ -126,7 +126,7 @@ export default function Layout() {
       </div>
 
       {/* Main content area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
         {/* Mobile top bar */}
         <div className="md:hidden h-14 flex items-center px-4 border-b border-gray-200 bg-white shrink-0">
           <button
@@ -142,7 +142,7 @@ export default function Layout() {
         </div>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
           <Outlet />
         </main>
       </div>
