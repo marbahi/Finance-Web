@@ -29,9 +29,9 @@ export function buildReportCSV(tab, data) {
   return lines.join('\n')
 }
 
-function csvCell(v) {
+export function csvCell(v) {
   const s = String(v ?? '')
-  return s.includes(';') || s.includes('"') || s.includes('\n')
+  return s.includes(';') || s.includes('"') || s.includes('\n') || s.includes('\r')
     ? `"${s.replace(/"/g, '""')}"`
     : s
 }

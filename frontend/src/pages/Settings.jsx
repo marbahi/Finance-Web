@@ -1,13 +1,42 @@
 import { useState } from 'react'
 import { Download, Trash } from '@phosphor-icons/react'
+import { useDummy } from '../data/DummyContext'
+import { exportAllDataCSV } from '../utils/exportDataCsv'
 
 export default function Settings() {
+  const {
+    loading = false,
+    transactions = [],
+    wallets = [],
+    categories = [],
+    budgets = [],
+    debts = [],
+    goals = [],
+    recurring = [],
+    templates = [],
+  } = useDummy() || {}
+
   const [currency, setCurrency] = useState('IDR')
   const [language, setLanguage] = useState('id')
   const [firstDayOfWeek, setFirstDayOfWeek] = useState('monday')
   const [notifications, setNotifications] = useState(true)
   const [name, setName] = useState('Pengguna')
   const [email, setEmail] = useState('pengguna@email.com')
+  const [exportMessage, setExportMessage] = useState('')
+
+  function handleExportData() {
+    const filename = exportAllDataCSV({
+      transactions,
+      wallets,
+      categories,
+      budgets,
+      debts,
+      goals,
+      recurring,
+      templates,
+    })
+    setExportMessage(`File ${filename} berhasil diunduh`)
+  }
 
   return (
     <div className="p-5 font-sans space-y-5">
@@ -114,13 +143,22 @@ export default function Settings() {
         <div className="bg-white rounded-xl border border-gray-100 p-5">
           <h3 className="text-sm font-semibold text-gray-900 mb-4">Kelola Data</h3>
           <div className="space-y-3">
-            <button className="flex items-center gap-3 w-full px-4 py-3 text-sm text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+            <button
+              type="button"
+              onClick={handleExportData}
+              disabled={loading}
+              className="flex items-center gap-3 w-full px-4 py-3 text-sm text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
               <Download size={18} className="text-gray-400" />
               <div className="text-left">
                 <div className="font-medium">Ekspor Data</div>
                 <div className="text-xs text-gray-400">Download semua data ke CSV</div>
               </div>
             </button>
+            {exportMessage && (
+              <p role="status" className="text-xs text-emerald-600 px-1">
+                {exportMessage}
+              </p>
+            )}
             <button className="flex items-center gap-3 w-full px-4 py-3 text-sm text-rose-600 border border-rose-200 rounded-lg hover:bg-rose-50 transition-colors">
               <Trash size={18} />
               <div className="text-left">
