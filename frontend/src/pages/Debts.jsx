@@ -89,8 +89,8 @@ export default function Debts() {
 
   if (loading) {
     return (
-      <div className="p-5 font-sans flex items-center justify-center min-h-[60vh]">
-        <div className="text-sm text-gray-400">Memuat data...</div>
+      <div className="p-5 md:p-8 font-sans flex items-center justify-center min-h-[60vh]">
+        <div className="text-sm text-[#9E9C93]">Memuat data...</div>
       </div>
     )
   }
@@ -121,45 +121,53 @@ export default function Debts() {
   }
 
   return (
-    <div className="p-5 font-sans space-y-5">
+    <div className="p-4 sm:p-6 md:p-8 font-sans space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Hutang / Piutang</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Catat pinjaman dan piutang</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9E9C93]">Kewajiban & Pinjaman</p>
+          <h1 className="text-2xl md:text-[28px] font-bold text-[#141513] tracking-tight mt-0.5">Hutang / Piutang</h1>
+          <p className="text-xs sm:text-sm text-[#6B6961] mt-0.5">Catat pinjaman dan piutang</p>
         </div>
-        <button onClick={openAdd}
-          className="hidden md:flex items-center gap-2 bg-gray-900 text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-gray-800 transition-colors">
-          <Plus size={16} weight="bold" />
+        <button
+          onClick={openAdd}
+          className="hidden md:flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-full fm-cta-vermilion transition-all"
+        >
+          <Plus size={15} weight="bold" />
           Tambah
         </button>
       </div>
 
       {/* Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl border border-gray-100 p-5">
-          <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">Sisa Hutang Aktif</span>
-          <div className="text-2xl font-semibold text-rose-600 mt-1">{formatRp(totalDebt)}</div>
-          <div className="text-xs text-gray-400 mt-1">{activeDebts.length} hutang aktif</div>
+        <div className="fm-card p-5">
+          <span className="text-[11px] text-[#6B6961] font-semibold uppercase tracking-wider">Sisa Hutang Aktif</span>
+          <div className="font-mono-num text-2xl font-medium text-[#F14E23] mt-1.5">{formatRp(totalDebt)}</div>
+          <div className="text-xs text-[#9E9C93] mt-1">{activeDebts.length} hutang aktif</div>
         </div>
-        <div className="bg-white rounded-xl border border-gray-100 p-5">
-          <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">Sisa Piutang Aktif</span>
-          <div className="text-2xl font-semibold text-emerald-600 mt-1">{formatRp(totalReceivable)}</div>
-          <div className="text-xs text-gray-400 mt-1">{activeReceivables.length} piutang aktif</div>
+        <div className="fm-card p-5">
+          <span className="text-[11px] text-[#6B6961] font-semibold uppercase tracking-wider">Sisa Piutang Aktif</span>
+          <div className="font-mono-num text-2xl font-medium text-[#356000] mt-1.5">{formatRp(totalReceivable)}</div>
+          <div className="text-xs text-[#9E9C93] mt-1">{activeReceivables.length} piutang aktif</div>
         </div>
       </div>
 
       {/* Filter */}
-      <div className="flex gap-1 bg-white border border-gray-200 rounded-lg p-0.5 w-fit">
+      <div className="flex gap-1 bg-white border border-[#E6E4DD] rounded-full p-1 w-fit">
         {[
           { key: 'all', label: 'Semua' },
           { key: 'active', label: 'Aktif' },
           { key: 'paid', label: 'Lunas' },
         ].map(f => (
-          <button key={f.key} onClick={() => setFilterStatus(f.key)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-              filterStatus === f.key ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-800'
-            }`}>{f.label}</button>
+          <button
+            key={f.key}
+            onClick={() => setFilterStatus(f.key)}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors ${
+              filterStatus === f.key ? 'bg-[#141513] text-white' : 'text-[#6B6961] hover:text-[#141513]'
+            }`}
+          >
+            {f.label}
+          </button>
         ))}
       </div>
 
@@ -171,45 +179,48 @@ export default function Debts() {
           const overdue = d.status === 'active' && new Date(d.dueDate) < new Date()
           const isActive = d.status === 'active'
           return (
-            <div key={d.id} className={`bg-white rounded-xl border transition-all p-5 ${
-              d.status === 'paid' ? 'border-green-100 opacity-60' : overdue ? 'border-rose-200' : 'border-gray-100'
+            <div key={d.id} className={`fm-card p-5 transition-all ${
+              d.status === 'paid' ? 'border-[#A7E344]/60 opacity-65' : overdue ? 'border-[#F14E23]/60' : ''
             }`}>
-              {/* Top: icon + name (left) | action buttons (right) */}
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                    d.type === 'debt' ? 'bg-rose-50' : 'bg-emerald-50'
+                    d.type === 'debt' ? 'bg-[#FDECE7]' : 'bg-[#EEF8D8]'
                   }`}>
-                    <ArrowRight size={18} className={d.type === 'debt' ? 'text-rose-500' : 'text-emerald-500'} weight="bold" />
+                    <ArrowRight size={18} className={d.type === 'debt' ? 'text-[#F14E23]' : 'text-[#356000]'} weight="bold" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-medium text-gray-900 truncate">{d.name}</span>
-                      {d.status === 'paid' && <span className="text-[10px] text-emerald-600 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded font-medium shrink-0">Lunas</span>}
-                      {overdue && <span className="text-[10px] text-rose-600 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded font-medium shrink-0">Terlambat</span>}
+                      <span className="text-sm font-semibold text-[#141513] truncate">{d.name}</span>
+                      {d.status === 'paid' && <span className="text-[10px] text-[#356000] bg-[#EEF8D8] px-2 py-0.5 rounded-full font-semibold shrink-0">Lunas</span>}
+                      {overdue && <span className="text-[10px] text-[#F14E23] bg-[#FDECE7] px-2 py-0.5 rounded-full font-semibold shrink-0">Terlambat</span>}
                     </div>
-                    <div className="text-xs text-gray-400 mt-0.5 truncate">{d.person}</div>
+                    <div className="text-xs text-[#9E9C93] mt-0.5 truncate">{d.person}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   {isActive && (
-                    <button onClick={() => openPay(d)}
-                      className="p-2 rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
-                      title={d.type === 'debt' ? 'Bayar' : 'Terima'}>
+                    <button
+                      onClick={() => openPay(d)}
+                      className="p-2 rounded-lg text-[#9E9C93] hover:text-[#356000] hover:bg-[#EEF8D8] transition-colors"
+                      title={d.type === 'debt' ? 'Bayar' : 'Terima'}
+                    >
                       <CurrencyDollar size={14} />
                     </button>
                   )}
-                  <button onClick={() => toggleStatus(d.id)}
+                  <button
+                    onClick={() => toggleStatus(d.id)}
                     className={`p-2 rounded-lg transition-colors ${
-                      d.status === 'active' ? 'text-gray-400 hover:text-emerald-500 hover:bg-emerald-50' : 'text-gray-400 hover:text-gray-700 hover:bg-gray-100'
+                      d.status === 'active' ? 'text-[#9E9C93] hover:text-[#356000] hover:bg-[#EEF8D8]' : 'text-[#9E9C93] hover:text-[#141513] hover:bg-[#ECEAE4]'
                     }`}
-                    title={d.status === 'active' ? 'Tandai Lunas' : 'Aktifkan kembali'}>
-                    <span className={`w-3 h-3 rounded-full block ${d.status === 'paid' ? 'bg-emerald-200' : 'bg-gray-200'}`} />
+                    title={d.status === 'active' ? 'Tandai Lunas' : 'Aktifkan kembali'}
+                  >
+                    <span className={`w-3 h-3 rounded-full block ${d.status === 'paid' ? 'bg-[#A7E344]' : 'bg-[#D0CEC6]'}`} />
                   </button>
-                  <button onClick={() => openEdit(d)} className="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+                  <button onClick={() => openEdit(d)} className="p-2 rounded-lg text-[#9E9C93] hover:text-[#141513] hover:bg-[#ECEAE4] transition-colors">
                     <PencilSimple size={14} />
                   </button>
-                  <button onClick={() => setDeleteId(d.id)} className="p-2 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                  <button onClick={() => setDeleteId(d.id)} className="p-2 rounded-lg text-[#9E9C93] hover:text-[#F14E23] hover:bg-[#FDECE7] transition-colors">
                     <Trash size={14} />
                   </button>
                 </div>
@@ -217,26 +228,28 @@ export default function Debts() {
 
               {/* Amount + Progress */}
               <div className="mt-3">
-                <div className={`text-sm font-semibold ${d.type === 'debt' ? 'text-rose-600' : 'text-emerald-600'}`}>
+                <div className={`font-mono-num text-base font-medium ${d.type === 'debt' ? 'text-[#F14E23]' : 'text-[#356000]'}`}>
                   {formatRp(remaining)}
                 </div>
-                <div className="text-xs text-gray-400 mt-0.5">{d.type === 'debt' ? 'Hutang' : 'Piutang'}</div>
-                <div className="flex justify-between text-xs text-gray-400 mt-3 mb-1">
+                <div className="text-xs text-[#9E9C93] mt-0.5">{d.type === 'debt' ? 'Hutang' : 'Piutang'}</div>
+                <div className="flex justify-between text-xs text-[#6B6961] mt-3 mb-1.5">
                   <span>Terkumpul {formatRp(d.paid)}</span>
                   <span>Target {formatRp(d.amount)}</span>
                 </div>
-                <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                  <div className={`h-full rounded-full ${d.type === 'debt' ? 'bg-rose-500' : 'bg-emerald-500'}`}
-                    style={{ width: pct + '%' }} />
+                <div className="h-2 bg-[#ECEAE4] rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${d.type === 'debt' ? 'bg-[#F14E23]' : 'bg-[#A7E344]'}`}
+                    style={{ width: pct + '%' }}
+                  />
                 </div>
               </div>
 
               {d.dueDate && (
-                <div className="text-xs text-gray-400 mt-2">
+                <div className="text-xs text-[#9E9C93] mt-2.5">
                   Jatuh tempo: {new Date(d.dueDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </div>
               )}
-              {d.note && <div className="text-xs text-gray-400 mt-1 italic">{d.note}</div>}
+              {d.note && <div className="text-xs text-[#9E9C93] mt-1 italic">{d.note}</div>}
             </div>
           )
         })}
@@ -244,69 +257,73 @@ export default function Debts() {
 
       {filtered.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-sm text-gray-400">Tidak ada data</p>
+          <p className="text-sm text-[#9E9C93]">Tidak ada data</p>
         </div>
       )}
 
       {/* Mobile FAB */}
-      <button onClick={openAdd}
-        className="md:hidden fixed bottom-6 right-6 z-30 w-14 h-14 bg-gray-900 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-800 transition-colors">
-        <Plus size={24} weight="bold" />
+      <button
+        onClick={openAdd}
+        className="md:hidden fixed bottom-20 right-4 z-30 w-13 h-13 rounded-full fm-cta-vermilion flex items-center justify-center transition-all"
+      >
+        <Plus size={22} weight="bold" />
       </button>
 
       {/* Pay Modal */}
       {payModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setPayModal(null)}>
-          <div className="bg-white rounded-xl w-full max-w-md mx-4 p-6" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#141513]/45 backdrop-blur-[2px]" onClick={() => setPayModal(null)}>
+          <div className="bg-[#F4F3EF] rounded-t-3xl sm:rounded-2xl border border-[#E6E4DD] w-full max-w-md sm:mx-4 p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-bold text-[#141513]">
                 {payModal.type === 'debt' ? 'Bayar Hutang' : 'Terima Piutang'}
               </h2>
-              <button onClick={() => setPayModal(null)} className="p-1 text-gray-400 hover:text-gray-700"><X size={18} /></button>
+              <button onClick={() => setPayModal(null)} className="w-8 h-8 rounded-full bg-white border border-[#E6E4DD] flex items-center justify-center text-[#6B6961] hover:text-[#141513]">
+                <X size={16} />
+              </button>
             </div>
             <div className="space-y-4">
-              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${payModal.type === 'debt' ? 'bg-rose-100' : 'bg-emerald-100'}`}>
-                  <ArrowRight size={16} className={payModal.type === 'debt' ? 'text-rose-500' : 'text-emerald-500'} />
+              <div className="flex items-center gap-3 p-3.5 bg-white border border-[#E6E4DD] rounded-xl">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${payModal.type === 'debt' ? 'bg-[#FDECE7]' : 'bg-[#EEF8D8]'}`}>
+                  <ArrowRight size={16} className={payModal.type === 'debt' ? 'text-[#F14E23]' : 'text-[#356000]'} />
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-gray-900">{payModal.name}</div>
-                  <div className="text-xs text-gray-400">Sisa: {formatRp(payModal.amount - payModal.paid)}</div>
+                  <div className="text-sm font-semibold text-[#141513]">{payModal.name}</div>
+                  <div className="text-xs text-[#6B6961]">Sisa: {formatRp(payModal.amount - payModal.paid)}</div>
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Jumlah</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Jumlah</label>
                 <input type="number" placeholder="0" value={payForm.amount}
                   onChange={e => setPayForm(f => ({ ...f, amount: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm font-mono-num bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">
                   {payModal.type === 'debt' ? 'Dompet Asal' : 'Dompet Tujuan'}
                 </label>
                 <select value={payForm.wallet} onChange={e => setPayForm(f => ({ ...f, wallet: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20">
                   {walletNames.map(w => (
                     <option key={w} value={w}>{w} ({formatRp(wallets.find(x => x.name === w)?.balance || 0)})</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Tanggal</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Tanggal</label>
                 <input type="date" value={payForm.date}
                   onChange={e => setPayForm(f => ({ ...f, date: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Catatan <span className="text-gray-400 font-normal">(opsional)</span></label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Catatan <span className="text-[#9E9C93] font-normal">(opsional)</span></label>
                 <input type="text" placeholder="Catatan" value={payForm.note}
                   onChange={e => setPayForm(f => ({ ...f, note: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
             </div>
             <div className="flex justify-end gap-3 mt-6">
-              <button onClick={() => setPayModal(null)} className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">Batal</button>
-              <button onClick={confirmPay} className="px-4 py-2 text-sm text-white bg-gray-900 rounded-lg hover:bg-gray-800 transition-colors">
+              <button onClick={() => setPayModal(null)} className="px-4 py-2.5 text-sm font-medium text-[#6B6961] bg-white border border-[#E6E4DD] rounded-full hover:bg-[#ECEAE4] transition-colors">Batal</button>
+              <button onClick={confirmPay} className="px-5 py-2.5 text-sm font-semibold rounded-full fm-cta-vermilion transition-all">
                 {payModal.type === 'debt' ? 'Bayar' : 'Terima'}
               </button>
             </div>
@@ -316,70 +333,72 @@ export default function Debts() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setShowModal(false)}>
-          <div className="bg-white rounded-xl w-full max-w-lg mx-4 p-6" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#141513]/45 backdrop-blur-[2px]" onClick={() => setShowModal(false)}>
+          <div className="bg-[#F4F3EF] rounded-t-3xl sm:rounded-2xl border border-[#E6E4DD] w-full max-w-lg sm:mx-4 p-6 max-h-[90vh] overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-semibold text-gray-900">{editId ? 'Edit' : 'Tambah'} Hutang / Piutang</h2>
-              <button onClick={() => setShowModal(false)} className="p-1 text-gray-400 hover:text-gray-700"><X size={18} /></button>
+              <h2 className="text-lg font-bold text-[#141513]">{editId ? 'Edit' : 'Tambah'} Hutang / Piutang</h2>
+              <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-full bg-white border border-[#E6E4DD] flex items-center justify-center text-[#6B6961] hover:text-[#141513]">
+                <X size={16} />
+              </button>
             </div>
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Nama</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Nama</label>
                 <input type="text" placeholder="Contoh: Pinjaman Budi" value={form.name}
                   onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Tipe</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Tipe</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { key: 'debt', label: 'Hutang (saya berhutang)' },
                     { key: 'receivable', label: 'Piutang (orang berhutang)' },
                   ].map(t => (
                     <button key={t.key} onClick={() => setForm(f => ({ ...f, type: t.key }))}
-                      className={`px-3 py-2 text-sm rounded-lg border transition-colors ${
-                        form.type === t.key ? 'border-gray-900 bg-gray-50 text-gray-900 font-medium'
-                          : 'border-gray-200 text-gray-500 hover:border-gray-300'
+                      className={`px-3 py-2.5 text-xs sm:text-sm rounded-xl border transition-colors ${
+                        form.type === t.key ? 'border-[#141513] bg-[#141513] text-white font-semibold'
+                          : 'border-[#E6E4DD] bg-white text-[#6B6961] hover:border-[#D0CEC6]'
                       }`}>{t.label}</button>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Nama Orang / Institusi</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Nama Orang / Institusi</label>
                 <input type="text" placeholder="Contoh: Budi Santoso, BCA" value={form.person}
                   onChange={e => setForm(f => ({ ...f, person: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">Jumlah Total</label>
+                  <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Jumlah Total</label>
                   <input type="number" placeholder="0" value={form.amount}
                     onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
-                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                    className="w-full px-3.5 py-2.5 text-sm font-mono-num bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">Sudah Dibayar</label>
+                  <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Sudah Dibayar</label>
                   <input type="number" placeholder="0" value={form.paid}
                     onChange={e => setForm(f => ({ ...f, paid: e.target.value }))}
-                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                    className="w-full px-3.5 py-2.5 text-sm font-mono-num bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Jatuh Tempo</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Jatuh Tempo</label>
                 <input type="date" value={form.dueDate}
                   onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Catatan <span className="text-gray-400 font-normal">(opsional)</span></label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Catatan <span className="text-[#9E9C93] font-normal">(opsional)</span></label>
                 <input type="text" placeholder="Catatan tambahan" value={form.note}
                   onChange={e => setForm(f => ({ ...f, note: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
             </div>
             <div className="flex justify-end gap-3 mt-6">
-              <button onClick={() => setShowModal(false)} className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">Batal</button>
-              <button onClick={save} className="px-4 py-2 text-sm text-white bg-gray-900 rounded-lg hover:bg-gray-800 transition-colors">Simpan</button>
+              <button onClick={() => setShowModal(false)} className="px-4 py-2.5 text-sm font-medium text-[#6B6961] bg-white border border-[#E6E4DD] rounded-full hover:bg-[#ECEAE4] transition-colors">Batal</button>
+              <button onClick={save} className="px-5 py-2.5 text-sm font-semibold rounded-full fm-cta-vermilion transition-all">Simpan</button>
             </div>
           </div>
         </div>
@@ -387,13 +406,13 @@ export default function Debts() {
 
       {/* Delete Confirmation */}
       {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setDeleteId(null)}>
-          <div className="bg-white rounded-xl w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Hapus Data?</h3>
-            <p className="text-sm text-gray-500">Data yang sudah dihapus tidak dapat dikembalikan.</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141513]/45 backdrop-blur-[2px]" onClick={() => setDeleteId(null)}>
+          <div className="bg-[#F4F3EF] rounded-2xl border border-[#E6E4DD] w-full max-w-sm mx-4 p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h3 className="text-lg font-bold text-[#141513] mb-2">Hapus Data?</h3>
+            <p className="text-sm text-[#6B6961]">Data yang sudah dihapus tidak dapat dikembalikan.</p>
             <div className="flex justify-end gap-3 mt-5">
-              <button onClick={() => setDeleteId(null)} className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">Batal</button>
-              <button onClick={confirmDelete} className="px-4 py-2 text-sm text-white bg-rose-600 rounded-lg hover:bg-rose-700 transition-colors">Hapus</button>
+              <button onClick={() => setDeleteId(null)} className="px-4 py-2 text-sm font-medium text-[#6B6961] bg-white border border-[#E6E4DD] rounded-full hover:bg-[#ECEAE4] transition-colors">Batal</button>
+              <button onClick={confirmDelete} className="px-4 py-2 text-sm font-semibold rounded-full fm-cta-vermilion transition-all">Hapus</button>
             </div>
           </div>
         </div>

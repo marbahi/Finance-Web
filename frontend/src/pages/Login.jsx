@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
+import BrandLogo from '../components/BrandLogo'
 
 export default function Login() {
   const { login } = useAuth()
@@ -29,43 +30,47 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 font-sans">
-      <div className="w-full max-w-sm mx-4">
-        <div className="bg-white rounded-xl border border-gray-100 p-8">
-          <h1 className="text-xl font-semibold text-gray-900 text-center mb-1">
+    <div className="min-h-screen flex items-center justify-center bg-[#F4F3EF] font-sans px-4">
+      <div className="w-full max-w-sm">
+        <div className="fm-card p-8">
+          <BrandLogo size={48} className="mx-auto mb-4 drop-shadow-sm" />
+          <h1 className="text-xl font-bold text-[#141513] text-center mb-1 tracking-tight">
             Finance Monitor
           </h1>
-          <p className="text-sm text-gray-400 text-center mb-6">
-            Masuk untuk melanjutkan
+          <p className="text-xs text-[#6B6961] text-center mb-6">
+            Masuk untuk mengelola keuangan Anda
           </p>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1.5 block">
+              <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">
                 Username
               </label>
               <input
-                type="text" value={username}
+                type="text"
+                value={username}
                 onChange={e => setUsername(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F4F3EF] border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20 focus:bg-white transition-colors"
                 autoFocus
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1.5 block">
+              <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">
                 Password
               </label>
               <input
-                type="password" value={password}
+                type="password"
+                value={password}
                 onChange={e => setPassword(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F4F3EF] border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20 focus:bg-white transition-colors"
               />
             </div>
             {error && (
-              <p className="text-sm text-red-500">{error}</p>
+              <p className="text-xs font-medium text-[#F14E23] bg-[#F14E23]/10 px-3 py-2 rounded-xl">{error}</p>
             )}
             <button
-              type="submit" disabled={loading}
-              className="w-full py-2.5 text-sm font-medium text-white bg-gray-900 rounded-lg hover:bg-gray-800 disabled:opacity-50 transition-colors"
+              type="submit"
+              disabled={loading}
+              className="w-full py-2.5 text-sm font-semibold rounded-full fm-cta-vermilion disabled:opacity-50 transition-all"
             >
               {loading ? 'Memuat...' : 'Masuk'}
             </button>

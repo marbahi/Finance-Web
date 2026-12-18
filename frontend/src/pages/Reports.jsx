@@ -31,16 +31,16 @@ function sumBy(list, type) {
   return list.filter(t => t.type === type).reduce((s, t) => s + t.amount, 0)
 }
 
-const COLORS = ['#059669', '#0891b2', '#7c3aed', '#ca8a04', '#dc2626', '#ea580c', '#db2777', '#2563eb']
+const COLORS = ['#356000', '#0891b2', '#7c3aed', '#E8A422', '#F14E23', '#ea580c', '#db2777', '#3568E8']
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white border border-gray-100 rounded-lg shadow-sm px-3 py-2 text-xs">
-        <p className="text-gray-500 mb-1">{label}</p>
+      <div className="bg-[#141513] text-white rounded-xl shadow-lg px-3.5 py-2.5 text-xs border border-white/10">
+        <p className="text-[#9E9C93] mb-1 font-medium">{label}</p>
         {payload.map((p, i) => (
-          <p key={i} style={{ color: p.color }} className="font-medium">{p.name}: {formatRp(p.value)}</p>
+          <p key={i} style={{ color: p.color }} className="font-mono-num font-medium">{p.name}: {formatRp(p.value)}</p>
         ))}
       </div>
     )
@@ -70,7 +70,6 @@ export default function Reports() {
 
   const now = new Date()
 
-  // P1: rentang periode berdasarkan preset
   const range = useMemo(() => {
     const y = now.getFullYear()
     const m = now.getMonth()
@@ -93,7 +92,6 @@ export default function Reports() {
     [transactions, range]
   )
 
-  // P1+P3: bucket adaptif (harian untuk sebulan, bulanan untuk sisanya) + kolom transfer
   const buckets = useMemo(() => {
     if (preset === 'month') {
       const y = now.getFullYear()
@@ -168,9 +166,6 @@ export default function Reports() {
   const totalDebts = wallets.filter(w => w.type === 'credit').reduce((s, w) => s + Math.abs(w.balance), 0)
   const walletNet = totalAssets - totalDebts
 
-  // P4: kekayaan kumulatif berjangkar pada saldo dompet aktual.
-  // opening = saldo bersih kini - seluruh arus kas tercatat, sehingga ujung
-  // periode yang mencakup semua histori tepat sama dengan saldo dompet.
   const recordedNet = useMemo(() =>
     transactions.reduce((s, t) => s + (t.type === 'income' ? t.amount : t.type === 'expense' ? -t.amount : 0), 0),
     [transactions]
@@ -193,7 +188,6 @@ export default function Reports() {
     color: w.color,
   }))
 
-  // P2: ekspor CSV sesuai tab aktif
   function handleExport() {
     const csv = buildReportCSV(activeTab, { buckets, incomeBreakdown, categoryData, netWorth: netWorthData })
     const suffix = preset === 'year' ? String(year) : preset
@@ -201,105 +195,115 @@ export default function Reports() {
   }
 
   return (
-    <div className="p-5 font-sans space-y-5">
+    <div className="p-4 sm:p-6 md:p-8 font-sans space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Laporan</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Analisis keuangan · {periodLabel}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9E9C93]">Analisis Keuangan · {periodLabel}</p>
+          <h1 className="text-2xl md:text-[28px] font-bold text-[#141513] tracking-tight mt-0.5">Laporan</h1>
         </div>
-        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {preset === 'year' && (
-            <>
-              <button onClick={() => setYear(y => y - 1)} className="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
-                <CaretLeft size={16} />
+            <div className="flex items-center gap-1 bg-white border border-[#E6E4DD] rounded-full px-2 py-1">
+              <button onClick={() => setYear(y => y - 1)} className="p-1.5 rounded-full text-[#6B6961] hover:text-[#141513] hover:bg-[#ECEAE4] transition-colors">
+                <CaretLeft size={14} />
               </button>
-              <span className="text-base font-semibold text-gray-900 min-w-[60px] text-center">{year}</span>
-              <button onClick={() => setYear(y => y + 1)} className="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
-                <CaretRight size={16} />
+              <span className="font-mono-num text-xs sm:text-sm font-semibold text-[#141513] min-w-[46px] text-center">{year}</span>
+              <button onClick={() => setYear(y => y + 1)} className="p-1.5 rounded-full text-[#6B6961] hover:text-[#141513] hover:bg-[#ECEAE4] transition-colors">
+                <CaretRight size={14} />
               </button>
-            </>
+            </div>
           )}
-          <button onClick={handleExport}
-            className="flex items-center gap-2 bg-gray-900 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg hover:bg-gray-800 transition-colors">
-            <Download size={16} />
+          <button
+            onClick={handleExport}
+            className="flex items-center gap-2 text-xs font-semibold px-3.5 py-2.5 rounded-full fm-cta-vermilion transition-all"
+          >
+            <Download size={15} />
             <span className="hidden sm:inline">Ekspor CSV</span>
           </button>
         </div>
       </div>
 
-      {/* P1: Preset periode */}
-      <div className="grid grid-cols-4 sm:flex gap-1 bg-white border border-gray-200 rounded-lg p-0.5 sm:w-fit">
-        {presets.map(p => (
-          <button key={p.key} onClick={() => setPreset(p.key)}
-            className={`min-w-0 px-1 sm:px-4 py-1.5 text-xs font-medium rounded-md transition-colors text-center truncate ${
-              preset === p.key ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-800'
-            }`}>{p.label}</button>
-        ))}
-      </div>
+      {/* Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="grid grid-cols-4 sm:flex gap-1 bg-white border border-[#E6E4DD] rounded-full p-1 sm:w-fit">
+          {tabs.map(t => (
+            <button
+              key={t.key}
+              onClick={() => setActiveTab(t.key)}
+              className={`min-w-0 px-2 sm:px-4 py-1.5 text-xs font-semibold rounded-full transition-colors text-center truncate ${
+                activeTab === t.key ? 'bg-[#141513] text-white' : 'text-[#6B6961] hover:text-[#141513]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
 
-      {/* Tab bar */}
-      <div className="grid grid-cols-4 sm:flex gap-1 bg-white border border-gray-200 rounded-lg p-0.5 sm:w-fit">
-        {tabs.map(t => (
-          <button key={t.key} onClick={() => setActiveTab(t.key)}
-            className={`min-w-0 px-1 sm:px-4 py-1.5 text-xs font-medium rounded-md transition-colors text-center truncate ${
-              activeTab === t.key ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-800'
-            }`}>{t.label}</button>
-        ))}
+        <div className="grid grid-cols-4 sm:flex gap-1 bg-white border border-[#E6E4DD] rounded-full p-1 sm:w-fit">
+          {presets.map(p => (
+            <button
+              key={p.key}
+              onClick={() => setPreset(p.key)}
+              className={`min-w-0 px-1.5 sm:px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors text-center truncate ${
+                preset === p.key ? 'bg-[#141513] text-white' : 'text-[#6B6961] hover:text-[#141513]'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Overview Tab */}
       {activeTab === 'overview' && (
         <div className="space-y-5">
-          {/* Summary cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
-              <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">Total Pemasukan</span>
-              <div className="text-xl font-semibold text-emerald-600 mt-1">{formatRp(totalIncome)}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3.5">
+            <div className="fm-hero p-4 sm:p-5">
+              <span className="text-[11px] text-[#9E9C93] font-semibold uppercase tracking-wider">Kekayaan Bersih</span>
+              <div className="font-mono-num text-xl font-medium text-white mt-1.5">{formatRp(currentWorth)}</div>
             </div>
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
-              <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">Total Pengeluaran</span>
-              <div className="text-xl font-semibold text-rose-600 mt-1">{formatRp(totalExpense)}</div>
+            <div className="fm-card p-4 sm:p-5">
+              <span className="text-[11px] text-[#6B6961] font-semibold uppercase tracking-wider">Total Pemasukan</span>
+              <div className="font-mono-num text-xl font-medium text-[#356000] mt-1.5">{formatRp(totalIncome)}</div>
             </div>
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
-              <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">Total Transfer</span>
-              <div className="text-xl font-semibold text-sky-600 mt-1">{formatRp(totalTransfer)}</div>
+            <div className="fm-card p-4 sm:p-5">
+              <span className="text-[11px] text-[#6B6961] font-semibold uppercase tracking-wider">Total Pengeluaran</span>
+              <div className="font-mono-num text-xl font-medium text-[#F14E23] mt-1.5">{formatRp(totalExpense)}</div>
             </div>
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
-              <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">Selisih</span>
-              <div className={`text-xl font-semibold mt-1 ${diff >= 0 ? 'text-gray-900' : 'text-rose-600'}`}>{formatRp(diff)}</div>
+            <div className="fm-card p-4 sm:p-5">
+              <span className="text-[11px] text-[#6B6961] font-semibold uppercase tracking-wider">Total Transfer</span>
+              <div className="font-mono-num text-xl font-medium text-[#3568E8] mt-1.5">{formatRp(totalTransfer)}</div>
             </div>
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
-              <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">Kekayaan Bersih</span>
-              <div className="text-xl font-semibold text-gray-900 mt-1">{formatRp(currentWorth)}</div>
+            <div className="fm-card p-4 sm:p-5">
+              <span className="text-[11px] text-[#6B6961] font-semibold uppercase tracking-wider">Selisih</span>
+              <div className={`font-mono-num text-xl font-medium mt-1.5 ${diff >= 0 ? 'text-[#141513]' : 'text-[#F14E23]'}`}>{formatRp(diff)}</div>
             </div>
           </div>
 
-          {/* Income vs Expense Chart */}
-          <div className="bg-white rounded-xl border border-gray-100 p-5">
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Arus Kas · {periodLabel}</h3>
+          <div className="fm-card p-5">
+            <h3 className="text-sm font-semibold text-[#141513] mb-4">Arus Kas · {periodLabel}</h3>
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={buckets}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
-                <YAxis tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9E9C93' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
+                <YAxis tick={{ fontSize: 11, fill: '#9E9C93' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
                 <Tooltip content={<CustomTooltip />} />
-                <Bar dataKey="income" name="Pemasukan" fill="#059669" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="expense" name="Pengeluaran" fill="#dc2626" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="transfer" name="Transfer" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="income" name="Pemasukan" fill="#A7E344" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="expense" name="Pengeluaran" fill="#F14E23" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="transfer" name="Transfer" fill="#3568E8" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          {/* Category Pie + Net Worth */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
-              <h3 className="text-sm font-semibold text-gray-900 mb-4">Pengeluaran per Kategori</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="fm-card p-5">
+              <h3 className="text-sm font-semibold text-[#141513] mb-4">Pengeluaran per Kategori</h3>
               {categoryData.length > 0 ? (
                 <>
                   <ResponsiveContainer width="100%" height={240}>
                     <PieChart>
-                      <Pie data={categoryData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={50} outerRadius={90} paddingAngle={3}>
+                      <Pie data={categoryData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={52} outerRadius={90} paddingAngle={3}>
                         {categoryData.map((entry, i) => (
                           <Cell key={i} fill={entry.color} />
                         ))}
@@ -311,24 +315,24 @@ export default function Reports() {
                     {categoryData.map(c => (
                       <div key={c.name} className="flex items-center gap-2 text-xs">
                         <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: c.color }} />
-                        <span className="text-gray-500">{c.name}</span>
+                        <span className="text-[#6B6961]">{c.name}</span>
                       </div>
                     ))}
                   </div>
                 </>
               ) : (
-                <p className="text-sm text-gray-400 text-center py-10">Belum ada data</p>
+                <p className="text-sm text-[#9E9C93] text-center py-10">Belum ada data</p>
               )}
             </div>
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
-              <h3 className="text-sm font-semibold text-gray-900 mb-4">Kekayaan Bersih</h3>
+            <div className="fm-card p-5">
+              <h3 className="text-sm font-semibold text-[#141513] mb-4">Kekayaan Bersih</h3>
               <ResponsiveContainer width="100%" height={240}>
                 <AreaChart data={netWorthData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
-                  <YAxis tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9E9C93' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
+                  <YAxis tick={{ fontSize: 11, fill: '#9E9C93' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Area type="monotone" dataKey="worth" name="Kekayaan" stroke="#2563eb" fill="#2563eb" fillOpacity={0.1} strokeWidth={2} />
+                  <Area type="monotone" dataKey="worth" name="Kekayaan" stroke="#3568E8" fill="#3568E8" fillOpacity={0.12} strokeWidth={2.2} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -338,14 +342,14 @@ export default function Reports() {
 
       {/* Income Tab */}
       {activeTab === 'income' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="bg-white rounded-xl border border-gray-100 p-5">
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Sumber Pemasukan</h3>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="fm-card p-5">
+            <h3 className="text-sm font-semibold text-[#141513] mb-4">Sumber Pemasukan</h3>
             {incomeBreakdown.length > 0 ? (
               <>
                 <ResponsiveContainer width="100%" height={260}>
                   <PieChart>
-                    <Pie data={incomeBreakdown} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={50} outerRadius={90} paddingAngle={3}>
+                    <Pie data={incomeBreakdown} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={52} outerRadius={90} paddingAngle={3}>
                       {incomeBreakdown.map((entry, i) => (
                         <Cell key={i} fill={entry.color} />
                       ))}
@@ -358,26 +362,26 @@ export default function Reports() {
                     <div key={c.name} className="flex items-center justify-between text-sm">
                       <div className="flex items-center gap-2">
                         <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: c.color }} />
-                        <span className="text-gray-600">{c.name}</span>
+                        <span className="text-[#6B6961]">{c.name}</span>
                       </div>
-                      <span className="font-medium text-gray-900">{formatRp(c.value)}</span>
+                      <span className="font-mono-num font-medium text-[#141513]">{formatRp(c.value)}</span>
                     </div>
                   ))}
                 </div>
               </>
             ) : (
-              <p className="text-sm text-gray-400 text-center py-10">Belum ada data</p>
+              <p className="text-sm text-[#9E9C93] text-center py-10">Belum ada data</p>
             )}
           </div>
-          <div className="bg-white rounded-xl border border-gray-100 p-5">
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Tren Pemasukan</h3>
+          <div className="fm-card p-5">
+            <h3 className="text-sm font-semibold text-[#141513] mb-4">Tren Pemasukan</h3>
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={buckets}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
-                <YAxis tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9E9C93' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
+                <YAxis tick={{ fontSize: 11, fill: '#9E9C93' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
                 <Tooltip content={<CustomTooltip />} />
-                <Line type="monotone" dataKey="income" name="Pemasukan" stroke="#059669" strokeWidth={2} dot={{ fill: '#059669', r: 3 }} />
+                <Line type="monotone" dataKey="income" name="Pemasukan" stroke="#356000" strokeWidth={2.2} dot={{ fill: '#A7E344', stroke: '#356000', r: 3.5 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -386,14 +390,14 @@ export default function Reports() {
 
       {/* Expense Tab */}
       {activeTab === 'expense' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="bg-white rounded-xl border border-gray-100 p-5">
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Pengeluaran per Kategori</h3>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="fm-card p-5">
+            <h3 className="text-sm font-semibold text-[#141513] mb-4">Pengeluaran per Kategori</h3>
             {categoryData.length > 0 ? (
               <>
                 <ResponsiveContainer width="100%" height={260}>
                   <PieChart>
-                    <Pie data={categoryData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={50} outerRadius={90} paddingAngle={3}>
+                    <Pie data={categoryData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={52} outerRadius={90} paddingAngle={3}>
                       {categoryData.map((entry, i) => (
                         <Cell key={i} fill={entry.color} />
                       ))}
@@ -406,26 +410,26 @@ export default function Reports() {
                     <div key={c.name} className="flex items-center justify-between text-sm">
                       <div className="flex items-center gap-2">
                         <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: c.color }} />
-                        <span className="text-gray-600">{c.name}</span>
+                        <span className="text-[#6B6961]">{c.name}</span>
                       </div>
-                      <span className="font-medium text-gray-900">{formatRp(c.value)}</span>
+                      <span className="font-mono-num font-medium text-[#141513]">{formatRp(c.value)}</span>
                     </div>
                   ))}
                 </div>
               </>
             ) : (
-              <p className="text-sm text-gray-400 text-center py-10">Belum ada data</p>
+              <p className="text-sm text-[#9E9C93] text-center py-10">Belum ada data</p>
             )}
           </div>
-          <div className="bg-white rounded-xl border border-gray-100 p-5">
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Tren Pengeluaran</h3>
+          <div className="fm-card p-5">
+            <h3 className="text-sm font-semibold text-[#141513] mb-4">Tren Pengeluaran</h3>
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={buckets}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
-                <YAxis tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9E9C93' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
+                <YAxis tick={{ fontSize: 11, fill: '#9E9C93' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
                 <Tooltip content={<CustomTooltip />} />
-                <Line type="monotone" dataKey="expense" name="Pengeluaran" stroke="#dc2626" strokeWidth={2} dot={{ fill: '#dc2626', r: 3 }} />
+                <Line type="monotone" dataKey="expense" name="Pengeluaran" stroke="#F14E23" strokeWidth={2.2} dot={{ fill: '#F14E23', r: 3.5 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -436,50 +440,50 @@ export default function Reports() {
       {activeTab === 'networth' && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
-              <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">Saldo Dompet</span>
-              <div className="space-y-2 mt-3">
+            <div className="fm-card p-5">
+              <span className="text-[11px] text-[#9E9C93] font-semibold uppercase tracking-wider">Saldo Dompet</span>
+              <div className="space-y-2.5 mt-3">
                 {walletBalanceData.map(w => (
                   <div key={w.name} className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2">
                       <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: w.color }} />
-                      <span className="text-gray-600">{w.name}</span>
+                      <span className="text-[#6B6961]">{w.name}</span>
                     </div>
-                    <span className={`font-medium ${w.balance >= 0 ? 'text-gray-900' : 'text-rose-600'}`}>
+                    <span className={`font-mono-num font-medium ${w.balance >= 0 ? 'text-[#141513]' : 'text-[#F14E23]'}`}>
                       {w.balance >= 0 ? '' : '-'}{formatRp(Math.abs(w.balance))}
                     </span>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="bg-white rounded-xl border border-gray-100 p-5">
-              <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">Ringkasan</span>
+            <div className="fm-card p-5">
+              <span className="text-[11px] text-[#9E9C93] font-semibold uppercase tracking-wider">Ringkasan</span>
               <div className="space-y-3 mt-3">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Total Aset</span>
-                  <span className="font-medium text-emerald-600">{formatRp(totalAssets)}</span>
+                  <span className="text-[#6B6961]">Total Aset</span>
+                  <span className="font-mono-num font-medium text-[#356000]">{formatRp(totalAssets)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Total Hutang</span>
-                  <span className="font-medium text-rose-600">{formatRp(totalDebts)}</span>
+                  <span className="text-[#6B6961]">Total Hutang</span>
+                  <span className="font-mono-num font-medium text-[#F14E23]">{formatRp(totalDebts)}</span>
                 </div>
-                <div className="border-t border-gray-100 pt-3 flex justify-between text-sm">
-                  <span className="text-gray-700 font-medium">Kekayaan Bersih</span>
-                  <span className="font-semibold text-gray-900">{formatRp(walletNet)}</span>
+                <div className="border-t border-[#ECEAE4] pt-3 flex justify-between text-sm">
+                  <span className="text-[#141513] font-semibold">Kekayaan Bersih</span>
+                  <span className="font-mono-num font-semibold text-[#141513]">{formatRp(walletNet)}</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-100 p-5">
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Tren Kekayaan Bersih · {periodLabel}</h3>
+          <div className="fm-card p-5">
+            <h3 className="text-sm font-semibold text-[#141513] mb-4">Tren Kekayaan Bersih · {periodLabel}</h3>
             <ResponsiveContainer width="100%" height={300}>
               <AreaChart data={netWorthData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
-                <YAxis tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9E9C93' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
+                <YAxis tick={{ fontSize: 11, fill: '#9E9C93' }} axisLine={false} tickLine={false} tickFormatter={formatAxis} />
                 <Tooltip content={<CustomTooltip />} />
-                <Area type="monotone" dataKey="worth" name="Kekayaan" stroke="#2563eb" fill="#2563eb" fillOpacity={0.1} strokeWidth={2} />
+                <Area type="monotone" dataKey="worth" name="Kekayaan" stroke="#3568E8" fill="#3568E8" fillOpacity={0.12} strokeWidth={2.2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

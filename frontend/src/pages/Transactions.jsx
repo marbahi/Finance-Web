@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import { Plus, Funnel, PencilSimple, Trash, X, CaretUp, CaretDown } from '@phosphor-icons/react'
+import { Plus, Funnel, PencilSimple, Trash, X, CaretUp, CaretDown, MagnifyingGlass, TrendUp, TrendDown, ArrowsLeftRight } from '@phosphor-icons/react'
 import { useDummy } from '../data/DummyContext'
 import { Pagination } from '../components/ui/pagination'
 
@@ -71,7 +71,6 @@ export default function Transactions() {
     [categories, form.type]
   )
 
-  // Update form defaults when data loads
   useEffect(() => {
     if (firstExpenseCat && firstWallet) {
       setForm(f => ({
@@ -260,45 +259,60 @@ export default function Transactions() {
 
   if (loading) {
     return (
-      <div className="p-5 font-sans flex items-center justify-center min-h-[60vh]">
-        <div className="text-sm text-gray-400">Memuat data...</div>
+      <div className="p-5 md:p-8 font-sans flex items-center justify-center min-h-[60vh]">
+        <div className="text-sm text-[#9E9C93]">Memuat data...</div>
       </div>
     )
   }
 
   return (
-    <div className="p-5 font-sans space-y-5 pb-8 md:pb-5">
+    <div className="p-4 sm:p-6 md:p-8 font-sans space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Transaksi</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{transactions.length} total transaksi</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9E9C93]">Buku Kas</p>
+          <h1 className="text-2xl md:text-[28px] font-bold text-[#141513] tracking-tight mt-0.5">Transaksi</h1>
+          <p className="text-xs sm:text-sm text-[#6B6961] mt-0.5">{transactions.length} total transaksi</p>
         </div>
-        <button onClick={openAdd}
-          className="hidden md:flex items-center gap-2 bg-gray-900 text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-gray-800 transition-colors">
-          <Plus size={16} weight="bold" />
+        <button
+          onClick={openAdd}
+          className="hidden md:flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-full fm-cta-vermilion transition-all"
+        >
+          <Plus size={15} weight="bold" />
           Tambah Transaksi
         </button>
       </div>
 
       {/* Filter Bar */}
       <div className="space-y-3">
-        <div className="space-y-2 sm:space-y-0 sm:flex sm:items-center sm:gap-3 sm:flex-wrap">
-          <input type="text" placeholder="Cari..." value={search}
-            onChange={e => { setSearch(e.target.value); setPage(1) }}
-            className="w-full sm:flex-1 sm:min-w-[200px] px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+        <div className="space-y-2 sm:space-y-0 sm:flex sm:items-center sm:gap-2.5 sm:flex-wrap">
+          <div className="relative w-full sm:flex-1 sm:min-w-[220px]">
+            <MagnifyingGlass size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9E9C93]" />
+            <input
+              type="text"
+              placeholder="Cari..."
+              value={search}
+              onChange={e => { setSearch(e.target.value); setPage(1) }}
+              className="w-full pl-9 pr-4 py-2 text-sm bg-white border border-[#E6E4DD] rounded-full focus:outline-none focus:ring-2 focus:ring-[#141513]/15"
+            />
+          </div>
           <div className="grid grid-cols-2 gap-2 sm:contents">
-            <select value={filterType} onChange={e => { setFilterType(e.target.value); setPage(1) }}
-              className="w-full min-w-0 truncate px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
+            <select
+              value={filterType}
+              onChange={e => { setFilterType(e.target.value); setPage(1) }}
+              className="w-full min-w-0 truncate px-3.5 py-2 text-sm bg-white border border-[#E6E4DD] rounded-full focus:outline-none focus:ring-2 focus:ring-[#141513]/15"
+            >
               <option value="all">Semua Tipe</option>
               <option value="expense">Pengeluaran</option>
               <option value="income">Pemasukan</option>
               <option value="transfer">Transfer</option>
             </select>
-            <button onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center justify-center gap-2 px-3 py-2 text-sm border rounded-lg transition-colors ${
-                showFilters ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-300'
-              }`}>
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className={`flex items-center justify-center gap-2 px-4 py-2 text-sm rounded-full border transition-colors ${
+                showFilters ? 'border-[#141513] bg-[#141513] text-white' : 'border-[#E6E4DD] bg-white text-[#6B6961] hover:text-[#141513]'
+              }`}
+            >
               <Funnel size={14} />
               Filter
             </button>
@@ -307,13 +321,19 @@ export default function Transactions() {
 
         {showFilters && (
           <div className="grid grid-cols-2 gap-2">
-            <select value={filterCategory} onChange={e => { setFilterCategory(e.target.value); setPage(1) }}
-              className="w-full min-w-0 truncate px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
+            <select
+              value={filterCategory}
+              onChange={e => { setFilterCategory(e.target.value); setPage(1) }}
+              className="w-full min-w-0 truncate px-3.5 py-2 text-sm bg-white border border-[#E6E4DD] rounded-full focus:outline-none focus:ring-2 focus:ring-[#141513]/15"
+            >
               <option value="all">Semua Kategori</option>
               {allCategories.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <select value={filterWallet} onChange={e => { setFilterWallet(e.target.value); setPage(1) }}
-              className="w-full min-w-0 truncate px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
+            <select
+              value={filterWallet}
+              onChange={e => { setFilterWallet(e.target.value); setPage(1) }}
+              className="w-full min-w-0 truncate px-3.5 py-2 text-sm bg-white border border-[#E6E4DD] rounded-full focus:outline-none focus:ring-2 focus:ring-[#141513]/15"
+            >
               <option value="all">Semua Dompet</option>
               {walletNames.map(w => <option key={w} value={w}>{w}</option>)}
             </select>
@@ -321,7 +341,7 @@ export default function Transactions() {
         )}
 
         {/* Period Buttons */}
-        <div className="flex gap-1 bg-white border border-gray-200 rounded-lg p-0.5 w-full overflow-x-auto max-w-full">
+        <div className="flex gap-1 bg-white border border-[#E6E4DD] rounded-full p-1 w-full overflow-x-auto max-w-full">
           {[
             { key: 'all', label: 'Semua' },
             { key: 'today', label: 'Hari Ini' },
@@ -329,66 +349,69 @@ export default function Transactions() {
             { key: 'year', label: 'Tahun Ini' },
             { key: 'custom', label: 'Kustom' },
           ].map(p => (
-            <button key={p.key} onClick={() => { setPeriod(p.key); setPage(1) }}
-              className={`flex-1 min-w-0 whitespace-nowrap px-1 py-1.5 text-xs font-medium rounded-md transition-colors text-center ${
-                period === p.key ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-800'
-              }`}>{p.label}</button>
+            <button
+              key={p.key}
+              onClick={() => { setPeriod(p.key); setPage(1) }}
+              className={`flex-1 min-w-0 whitespace-nowrap px-2.5 py-1.5 text-xs font-semibold rounded-full transition-colors text-center ${
+                period === p.key ? 'bg-[#141513] text-white' : 'text-[#6B6961] hover:text-[#141513]'
+              }`}
+            >
+              {p.label}
+            </button>
           ))}
         </div>
         {period === 'custom' && (
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
             <input type="date" value={customStart} onChange={e => { setCustomStart(e.target.value); setPage(1) }}
-              className="w-full min-w-0 px-2 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
-            <span className="text-sm text-gray-400 text-center shrink-0 hidden sm:inline">–</span>
+              className="w-full min-w-0 px-3 py-2 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/15" />
+            <span className="text-sm text-[#9E9C93] text-center shrink-0 hidden sm:inline">–</span>
             <input type="date" value={customEnd} onChange={e => { setCustomEnd(e.target.value); setPage(1) }}
-              className="w-full min-w-0 px-2 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+              className="w-full min-w-0 px-3 py-2 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/15" />
           </div>
         )}
       </div>
 
       {/* Mobile card list */}
       {isMobile ? (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {paged.map(t => (
-            <div key={t.id} className="bg-white rounded-xl border border-gray-100 p-4">
+            <div key={t.id} className="fm-card p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                    t.type === 'income' ? 'bg-emerald-100' :
-                    t.type === 'expense' ? 'bg-rose-100' :
-                    'bg-gray-100'
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    t.type === 'income' ? 'bg-[#EEF8D8]' :
+                    t.type === 'expense' ? 'bg-[#FDECE7]' :
+                    'bg-[#EAF0FD]'
                   }`}>
-                    <span className={`text-sm font-bold ${
-                      t.type === 'income' ? 'text-emerald-600' :
-                      t.type === 'expense' ? 'text-rose-600' :
-                      'text-gray-500'
-                    }`}>
-                      {t.type === 'income' ? 'I' : t.type === 'expense' ? 'E' : 'T'}
-                    </span>
+                    {t.type === 'income' ? <TrendUp size={15} className="text-[#356000]" /> :
+                     t.type === 'expense' ? <TrendDown size={15} className="text-[#F14E23]" /> :
+                     <ArrowsLeftRight size={15} className="text-[#3568E8]" />}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{t.note}</p>
-                    <p className="text-xs text-gray-400 truncate">{t.category || (t.type === 'transfer' ? 'Transfer' : '')}{t.subcategory ? ` — ${t.subcategory}` : ''}</p>
+                    <p className="text-sm font-semibold text-[#141513] truncate">{t.note}</p>
+                    <p className="text-xs text-[#9E9C93] truncate">
+                      {t.category || (t.type === 'transfer' ? 'Transfer' : '')}{t.subcategory ? ` — ${t.subcategory}` : ''}
+                    </p>
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className={`text-sm font-semibold ${
-                    t.type === 'income' ? 'text-emerald-600' :
-                    t.type === 'expense' ? 'text-rose-600' :
-                    'text-gray-600'
+                  <p className={`font-mono-num text-sm font-medium ${
+                    t.type === 'income' ? 'text-[#356000]' :
+                    t.type === 'expense' ? 'text-[#F14E23]' :
+                    'text-[#3568E8]'
                   }`}>
                     {t.type === 'income' ? '+' : t.type === 'expense' ? '-' : ''}{formatRp(t.amount)}
                   </p>
-                  <p className="text-xs text-gray-400 mt-0.5">{formatDate(t.date)}</p>
+                  <p className="text-[11px] text-[#9E9C93] mt-0.5">{formatDate(t.date)}</p>
                 </div>
               </div>
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50 gap-2">
-                <p className="text-xs text-gray-400 truncate min-w-0">{t.wallet}{t.transferWallet ? ` → ${t.transferWallet}` : ''}</p>
+              <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-[#ECEAE4] gap-2">
+                <p className="text-xs text-[#6B6961] truncate min-w-0">{t.wallet}{t.transferWallet ? ` → ${t.transferWallet}` : ''}</p>
                 <div className="flex gap-1 shrink-0">
-                  <button onClick={() => openEdit(t)} className="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+                  <button onClick={() => openEdit(t)} className="p-2 rounded-lg text-[#9E9C93] hover:text-[#141513] hover:bg-[#ECEAE4] transition-colors">
                     <PencilSimple size={14} />
                   </button>
-                  <button onClick={() => setDeleteId(t.id)} className="p-2 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                  <button onClick={() => setDeleteId(t.id)} className="p-2 rounded-lg text-[#9E9C93] hover:text-[#F14E23] hover:bg-[#FDECE7] transition-colors">
                     <Trash size={14} />
                   </button>
                 </div>
@@ -396,55 +419,55 @@ export default function Transactions() {
             </div>
           ))}
           {paged.length === 0 && (
-            <p className="text-sm text-gray-400 text-center py-8">Tidak ada transaksi</p>
+            <p className="text-sm text-[#9E9C93] text-center py-8">Tidak ada transaksi</p>
           )}
         </div>
       ) : (
         /* Desktop table */
-        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+        <div className="fm-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/50">
-                  <th onClick={() => toggleSort('date')} className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-700">
+                <tr className="border-b border-[#E6E4DD] bg-[#F4F3EF]/60">
+                  <th onClick={() => toggleSort('date')} className="text-left px-4 py-3 text-[11px] font-semibold text-[#9E9C93] uppercase tracking-wider cursor-pointer hover:text-[#141513]">
                     Tanggal <SortIcon field="date" />
                   </th>
-                  <th onClick={() => toggleSort('note')} className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-700">
+                  <th onClick={() => toggleSort('note')} className="text-left px-4 py-3 text-[11px] font-semibold text-[#9E9C93] uppercase tracking-wider cursor-pointer hover:text-[#141513]">
                     Catatan <SortIcon field="note" />
                   </th>
-                  <th onClick={() => toggleSort('category')} className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-700">
+                  <th onClick={() => toggleSort('category')} className="text-left px-4 py-3 text-[11px] font-semibold text-[#9E9C93] uppercase tracking-wider cursor-pointer hover:text-[#141513]">
                     Kategori <SortIcon field="category" />
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase tracking-wider">Dompet</th>
-                  <th onClick={() => toggleSort('amount')} className="text-right px-4 py-3 text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:text-gray-700">
+                  <th className="text-left px-4 py-3 text-[11px] font-semibold text-[#9E9C93] uppercase tracking-wider">Dompet</th>
+                  <th onClick={() => toggleSort('amount')} className="text-right px-4 py-3 text-[11px] font-semibold text-[#9E9C93] uppercase tracking-wider cursor-pointer hover:text-[#141513]">
                     Jumlah <SortIcon field="amount" />
                   </th>
-                  <th className="text-right px-4 py-3 text-xs font-medium text-gray-400 uppercase tracking-wider">Aksi</th>
+                  <th className="text-right px-4 py-3 text-[11px] font-semibold text-[#9E9C93] uppercase tracking-wider">Aksi</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#ECEAE4]">
                 {paged.map(t => (
-                  <tr key={t.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
-                    <td className="px-4 py-3 text-xs text-gray-500">{formatDate(t.date)}</td>
+                  <tr key={t.id} className="hover:bg-[#F4F3EF]/40 transition-colors">
+                    <td className="px-4 py-3 text-xs text-[#6B6961]">{formatDate(t.date)}</td>
                     <td className="px-4 py-3">
-                      <div className="text-sm font-medium text-gray-900">{t.note}</div>
-                      {t.memo && <div className="text-xs text-gray-400">{t.memo}</div>}
+                      <div className="text-sm font-medium text-[#141513]">{t.note}</div>
+                      {t.memo && <div className="text-xs text-[#9E9C93]">{t.memo}</div>}
                     </td>
-                    <td className="px-4 py-3 text-xs text-gray-500">{t.category || (t.type === 'transfer' ? 'Transfer' : '')}{t.subcategory ? ` — ${t.subcategory}` : ''}</td>
+                    <td className="px-4 py-3 text-xs text-[#6B6961]">{t.category || (t.type === 'transfer' ? 'Transfer' : '')}{t.subcategory ? ` — ${t.subcategory}` : ''}</td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="text-gray-500">{t.wallet}</span>
-                      {t.transferWallet && <span className="text-gray-400"> → {t.transferWallet}</span>}
+                      <span className="text-[#6B6961]">{t.wallet}</span>
+                      {t.transferWallet && <span className="text-[#9E9C93]"> → {t.transferWallet}</span>}
                     </td>
-                    <td className={`px-4 py-3 text-sm font-semibold text-right ${
-                      t.type === 'income' ? 'text-emerald-600' : t.type === 'expense' ? 'text-rose-600' : 'text-gray-600'
+                    <td className={`px-4 py-3 font-mono-num text-sm font-medium text-right ${
+                      t.type === 'income' ? 'text-[#356000]' : t.type === 'expense' ? 'text-[#F14E23]' : 'text-[#3568E8]'
                     }`}>
                       {t.type === 'income' ? '+' : t.type === 'expense' ? '-' : ''}{formatRp(t.amount)}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button onClick={() => openEdit(t)} className="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+                      <button onClick={() => openEdit(t)} className="p-2 rounded-lg text-[#9E9C93] hover:text-[#141513] hover:bg-[#ECEAE4] transition-colors">
                         <PencilSimple size={14} />
                       </button>
-                      <button onClick={() => setDeleteId(t.id)} className="p-2 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                      <button onClick={() => setDeleteId(t.id)} className="p-2 rounded-lg text-[#9E9C93] hover:text-[#F14E23] hover:bg-[#FDECE7] transition-colors">
                         <Trash size={14} />
                       </button>
                     </td>
@@ -453,7 +476,7 @@ export default function Transactions() {
               </tbody>
             </table>
           </div>
-          {paged.length === 0 && <p className="text-sm text-gray-400 text-center py-8">Tidak ada transaksi</p>}
+          {paged.length === 0 && <p className="text-sm text-[#9E9C93] text-center py-8">Tidak ada transaksi</p>}
         </div>
       )}
 
@@ -470,28 +493,32 @@ export default function Transactions() {
       )}
 
       {/* Mobile FAB */}
-      <button onClick={openAdd}
-        className="md:hidden fixed bottom-6 right-6 z-30 w-14 h-14 bg-gray-900 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-800 transition-colors">
-        <Plus size={24} weight="bold" />
+      <button
+        onClick={openAdd}
+        className="md:hidden fixed bottom-20 right-4 z-30 w-13 h-13 rounded-full fm-cta-vermilion flex items-center justify-center transition-all"
+      >
+        <Plus size={22} weight="bold" />
       </button>
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setShowModal(false)}>
-          <div className="bg-white rounded-xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#141513]/45 backdrop-blur-[2px]" onClick={() => setShowModal(false)}>
+          <div className="bg-[#F4F3EF] rounded-t-3xl sm:rounded-2xl border border-[#E6E4DD] w-full max-w-lg sm:mx-4 p-6 max-h-[90vh] overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-semibold text-gray-900">{editId ? 'Edit Transaksi' : 'Tambah Transaksi'}</h2>
-              <button onClick={() => setShowModal(false)} className="p-1 text-gray-400 hover:text-gray-700"><X size={18} /></button>
+              <h2 className="text-lg font-bold text-[#141513]">{editId ? 'Edit Transaksi' : 'Tambah Transaksi'}</h2>
+              <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-full bg-white border border-[#E6E4DD] flex items-center justify-center text-[#6B6961] hover:text-[#141513]">
+                <X size={16} />
+              </button>
             </div>
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Tanggal</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Tanggal</label>
                 <input type="date" value={form.date}
                   onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Tipe</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Tipe</label>
                 <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                   {[
                     { key: 'expense', short: 'Keluar', label: 'Pengeluaran' },
@@ -499,9 +526,9 @@ export default function Transactions() {
                     { key: 'transfer', short: 'Transfer', label: 'Transfer' },
                   ].map(t => (
                     <button key={t.key} onClick={() => onTypeChange(t.key)}
-                      className={`min-w-0 px-2 sm:px-3 py-2 text-[13px] sm:text-sm rounded-lg border transition-colors truncate ${
-                        form.type === t.key ? 'border-gray-900 bg-gray-50 text-gray-900 font-medium'
-                          : 'border-gray-200 text-gray-500 hover:border-gray-300'
+                      className={`min-w-0 px-2 sm:px-3 py-2 text-[13px] sm:text-sm rounded-xl border transition-colors truncate ${
+                        form.type === t.key ? 'border-[#141513] bg-[#141513] text-white font-semibold'
+                          : 'border-[#E6E4DD] bg-white text-[#6B6961] hover:border-[#D0CEC6]'
                       }`}>
                       <span className="sm:hidden">{t.short}</span>
                       <span className="hidden sm:inline">{t.label}</span>
@@ -510,21 +537,21 @@ export default function Transactions() {
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Catatan</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Catatan</label>
                 <input type="text" placeholder="Contoh: Makan Siang" value={form.note}
                   onChange={e => setForm(f => ({ ...f, note: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Memo <span className="text-gray-400 font-normal">(opsional)</span></label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Memo <span className="text-[#9E9C93] font-normal">(opsional)</span></label>
                 <input type="text" placeholder="Catatan tambahan" value={form.memo}
                   onChange={e => setForm(f => ({ ...f, memo: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
               {form.type !== 'transfer' && (
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">Kategori</label>
+                  <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Kategori</label>
                   <select value={form.category} onChange={e => {
                     const newCat = e.target.value
                     const catObj = categories.find(c => c.name === newCat && c.type === form.type)
@@ -535,14 +562,14 @@ export default function Transactions() {
                       subcategory: validSubs.includes(f.subcategory) ? f.subcategory : '',
                     }))
                   }}
-                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20">
                     {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">Subkategori</label>
+                  <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Subkategori</label>
                   <select value={form.subcategory} onChange={e => setForm(f => ({ ...f, subcategory: e.target.value }))}
-                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20">
                     <option value="">Tidak ada</option>
                     {subcategoryList.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
@@ -550,23 +577,23 @@ export default function Transactions() {
               </div>
               )}
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Jumlah</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Jumlah</label>
                 <input type="number" placeholder="0" value={form.amount}
                   onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300" />
+                  className="w-full px-3.5 py-2.5 text-sm font-mono-num bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1.5 block">Dompet</label>
+                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Dompet</label>
                 <select value={form.wallet} onChange={e => setForm(f => ({ ...f, wallet: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20">
                   {walletNames.map(w => <option key={w} value={w}>{w}</option>)}
                 </select>
               </div>
               {form.type === 'transfer' && (
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">Dompet Tujuan</label>
+                  <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Dompet Tujuan</label>
                   <select value={form.transferWallet} onChange={e => setForm(f => ({ ...f, transferWallet: e.target.value }))}
-                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20">
                     {form.transferWallet === '' && <option value="">— Pilih Dompet Tujuan —</option>}
                     {walletNames.filter(w => w !== form.wallet).map(w => <option key={w} value={w}>{w}</option>)}
                   </select>
@@ -574,8 +601,8 @@ export default function Transactions() {
               )}
             </div>
             <div className="flex justify-end gap-3 mt-6">
-              <button onClick={() => setShowModal(false)} disabled={saving} className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50">Batal</button>
-              <button onClick={save} disabled={saving} className="px-4 py-2 text-sm text-white bg-gray-900 rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50">{saving ? 'Menyimpan...' : 'Simpan'}</button>
+              <button onClick={() => setShowModal(false)} disabled={saving} className="px-4 py-2.5 text-sm font-medium text-[#6B6961] bg-white border border-[#E6E4DD] rounded-full hover:bg-[#ECEAE4] transition-colors disabled:opacity-50">Batal</button>
+              <button onClick={save} disabled={saving} className="px-5 py-2.5 text-sm font-semibold rounded-full fm-cta-vermilion transition-all disabled:opacity-50">{saving ? 'Menyimpan...' : 'Simpan'}</button>
             </div>
           </div>
         </div>
@@ -583,13 +610,13 @@ export default function Transactions() {
 
       {/* Delete Confirmation */}
       {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setDeleteId(null)}>
-          <div className="bg-white rounded-xl w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Hapus Transaksi?</h3>
-            <p className="text-sm text-gray-500">Data yang sudah dihapus tidak dapat dikembalikan.</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141513]/45 backdrop-blur-[2px]" onClick={() => setDeleteId(null)}>
+          <div className="bg-[#F4F3EF] rounded-2xl border border-[#E6E4DD] w-full max-w-sm mx-4 p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h3 className="text-lg font-bold text-[#141513] mb-2">Hapus Transaksi?</h3>
+            <p className="text-sm text-[#6B6961]">Data yang sudah dihapus tidak dapat dikembalikan.</p>
             <div className="flex justify-end gap-3 mt-5">
-              <button onClick={() => setDeleteId(null)} className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">Batal</button>
-              <button onClick={confirmDelete} className="px-4 py-2 text-sm text-white bg-rose-600 rounded-lg hover:bg-rose-700 transition-colors">Hapus</button>
+              <button onClick={() => setDeleteId(null)} className="px-4 py-2 text-sm font-medium text-[#6B6961] bg-white border border-[#E6E4DD] rounded-full hover:bg-[#ECEAE4] transition-colors">Batal</button>
+              <button onClick={confirmDelete} className="px-4 py-2 text-sm font-semibold rounded-full fm-cta-vermilion transition-all">Hapus</button>
             </div>
           </div>
         </div>
