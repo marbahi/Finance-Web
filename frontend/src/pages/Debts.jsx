@@ -521,7 +521,7 @@ export default function Debts() {
           return (
             <article
               key={d.id}
-              className={`fm-card px-[18px] py-[14px] md:py-[16px] flex flex-col gap-[10px] md:gap-[12px] transition-all ${
+              className={`fm-card px-[18px] py-[14px] md:py-[16px] flex flex-col gap-[10px] md:gap-[12px] transition-[opacity,border-color] ${
                 overdue
                   ? 'border-[1.4px]! border-[#F14E23]!'
                   : isPaid
@@ -663,7 +663,7 @@ export default function Debts() {
               {/* Progress Bar */}
               <div className="w-full h-[6px] bg-[#EAE8E1] rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${
+                  className={`h-full rounded-full transition-[width,background-color] duration-300 ${
                     isDebt && !isPaid ? 'bg-[#F14E23]' : 'bg-[#A7E344]'
                   }`}
                   style={{ width: pctClamped > 0 ? `${pctClamped}%` : '6px' }}

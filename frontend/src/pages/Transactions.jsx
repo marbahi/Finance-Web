@@ -766,7 +766,7 @@ export default function Transactions() {
                     setPeriod(p.value)
                     setPage(1)
                   }}
-                  className={`px-[10px] py-[5px] rounded-full text-[11.5px] whitespace-nowrap cursor-pointer transition-all ${
+                  className={`px-[10px] py-[5px] rounded-full text-[11.5px] whitespace-nowrap cursor-pointer transition-colors ${
                     active
                       ? 'bg-white text-[#141513] font-bold shadow-[0_1px_2px_rgba(20,21,19,0.06)]'
                       : 'text-[#5F605A] hover:text-[#141513] font-medium'
@@ -1298,7 +1298,7 @@ export default function Transactions() {
                   key={t.key}
                   type="button"
                   onClick={() => onTypeChange(t.key)}
-                  className={`flex-1 min-w-0 py-[8px] px-2 rounded-full text-[12px] transition-all truncate cursor-pointer ${
+                  className={`flex-1 min-w-0 py-[8px] px-2 rounded-full text-[12px] transition-colors truncate cursor-pointer ${
                     active
                       ? 'bg-[#F14E23] text-white font-bold shadow-[0_2px_8px_rgba(241,78,35,0.28)]'
                       : 'text-[#5F605A] hover:text-[#141513] font-medium'
@@ -1516,7 +1516,7 @@ export default function Transactions() {
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 py-[12px] text-[13px] font-bold rounded-full fm-cta-vermilion transition-all disabled:opacity-50 cursor-pointer"
+              className="flex-1 py-[12px] text-[13px] font-bold rounded-full fm-cta-vermilion disabled:opacity-50 cursor-pointer"
             >
               {saving ? 'Menyimpan...' : isMobile && !editId ? 'Simpan Transaksi' : 'Simpan'}
             </button>
@@ -1543,7 +1543,7 @@ export default function Transactions() {
           <button
             type="button"
             onClick={confirmDelete}
-            className="flex-1 py-[11px] text-[13px] font-bold rounded-full fm-cta-vermilion transition-all cursor-pointer"
+            className="flex-1 py-[11px] text-[13px] font-bold rounded-full fm-cta-vermilion cursor-pointer"
           >
             Hapus
           </button>

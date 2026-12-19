@@ -1,3 +1,5 @@
+import { Button as AnimateButton } from '@animate-ui/react/primitives/buttons/button'
+
 const STATUS_STYLES = {
   due: {
     container: 'bg-[#FFF0EB] text-[#F14E23]',
@@ -74,11 +76,12 @@ const BUTTON_VARIANTS = {
   primary: 'fm-cta-vermilion px-4 py-[9px] text-[12.5px] font-bold',
   secondary: 'fm-pill-btn px-[15px] py-[9px] text-[12.5px] font-semibold',
   pill: 'fm-pill-btn px-3 py-[6px] text-[12px] font-semibold',
-  obsidian: 'bg-[#141513] text-[#FAFAF7] hover:bg-[#232521] rounded-full px-4 py-[9px] text-[12.5px] font-semibold',
+  obsidian: 'bg-[#141513] text-[#FAFAF7] hover:bg-[#232521] rounded-full px-4 py-[9px] text-[12.5px] font-semibold transition-colors',
 }
 
 /**
- * Pill button aligned with Figma `Button` variants (4:47: Primary, Secondary, PillCTA).
+ * Pill button aligned with Figma `Button` variants (4:47: Primary, Secondary, PillCTA)
+ * with Animate UI spring press feedback.
  */
 export function Button({
   variant = 'primary',
@@ -91,13 +94,14 @@ export function Button({
   const variantClass = BUTTON_VARIANTS[variantKey] || BUTTON_VARIANTS.primary
 
   return (
-    <button
+    <AnimateButton
       type={type}
+      hoverScale={1}
       className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${variantClass} ${className}`}
       {...props}
     >
       {children}
-    </button>
+    </AnimateButton>
   )
 }
 

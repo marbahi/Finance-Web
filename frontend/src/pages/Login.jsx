@@ -70,7 +70,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 text-sm font-semibold rounded-full fm-cta-vermilion disabled:opacity-50 transition-all"
+              className="w-full py-2.5 text-sm font-semibold rounded-full fm-cta-vermilion disabled:opacity-50"
             >
               {loading ? 'Memuat...' : 'Masuk'}
             </button>

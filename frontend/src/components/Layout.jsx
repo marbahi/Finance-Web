@@ -1,5 +1,13 @@
 import { useState, useEffect, useMemo } from 'react'
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { LayoutGroup, motion } from 'motion/react'
+import {
+  ReducedMotionConfig,
+  scale,
+  spring,
+  useShouldReduceMotion,
+  useTempoTransition,
+} from '@animate-ui/react/utils/motion'
 import { useAuth } from '../context/AuthContext'
 import { useDummy } from '../data/DummyContext'
 import BrandLogo from './BrandLogo'
@@ -66,6 +74,14 @@ function getInitials(name) {
 }
 
 export default function Layout() {
+  return (
+    <ReducedMotionConfig>
+      <LayoutContent />
+    </ReducedMotionConfig>
+  )
+}
+
+function LayoutContent() {
   const auth = useAuth()
   const dummy = useDummy() || {}
   const wallets = dummy.wallets ?? EMPTY_LIST
@@ -76,6 +92,11 @@ export default function Layout() {
   const navigate = useNavigate()
   const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  const reduce = useShouldReduceMotion()
+  const selectionTransition = useTempoTransition(spring.selection)
+  const pressTransition = useTempoTransition(spring.press)
+  const progressTransition = useTempoTransition(spring.progress)
 
   useEffect(() => {
     setMobileMenuOpen(false)
@@ -148,26 +169,35 @@ export default function Layout() {
         to={item.to}
         end={item.to === '/'}
         className={({ isActive }) =>
-          `flex items-center justify-between gap-2 px-[10px] py-2 rounded-[10px] text-[13px] transition-all ${
+          `relative flex items-center justify-between gap-2 px-[10px] py-2 rounded-[10px] text-[13px] transition-colors ${
             isActive
-              ? 'bg-white border border-[#E6E4DD] font-semibold text-[#141513] shadow-[0_1px_2px_rgba(20,21,19,0.04)]'
-              : 'border border-transparent text-[#5F605A] hover:text-[#141513] hover:bg-[#ECEAE4]/70 font-medium'
+              ? 'font-semibold text-[#141513]'
+              : 'text-[#5F605A] hover:text-[#141513] hover:bg-[#ECEAE4]/70 font-medium'
           }`
         }
       >
         {({ isActive }) => (
           <>
-            <span className="flex items-center gap-[9px] min-w-0">
+            {isActive && (
+              <motion.span
+                layoutId="sidebar-active-pill"
+                data-active-pill="true"
+                transition={selectionTransition}
+                aria-hidden="true"
+                className="absolute inset-0 bg-white border border-[#E6E4DD] rounded-[10px] shadow-[0_1px_2px_rgba(20,21,19,0.04)]"
+              />
+            )}
+            <span className="relative z-10 flex items-center gap-[9px] min-w-0">
               <item.icon
                 size={16}
                 weight={isActive ? 'fill' : 'regular'}
-                className={`shrink-0 ${isActive ? 'text-[#141513]' : 'text-[#5F605A]'}`}
+                className={`shrink-0 transition-colors ${isActive ? 'text-[#141513]' : 'text-[#5F605A]'}`}
               />
               <span className="truncate">{item.label}</span>
             </span>
             {badge && (
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono-num font-semibold leading-none shrink-0 ${
+                className={`relative z-10 px-1.5 py-0.5 rounded-full text-[10px] font-mono-num font-semibold leading-none shrink-0 ${
                   badge.tone === 'warning'
                     ? 'bg-[#FFF0EB] text-[#F14E23]'
                     : 'bg-[#F7F6F2] text-[#5F605A] border border-[#E6E4DD]'
@@ -189,28 +219,34 @@ export default function Layout() {
     const tileLabel = badge ? `${item.mobileLabel} (${badge.count})` : item.mobileLabel
 
     return (
-      <NavLink
+      <motion.div
         key={item.to}
-        to={item.to}
-        end={item.to === '/'}
-        onClick={() => setMobileMenuOpen(false)}
-        className={`bg-white border rounded-[16px] px-[10px] py-[12px] h-[78px] flex flex-col justify-between items-start transition-colors ${
-          isActive
-            ? 'border-[#141513] shadow-[0_1px_2px_rgba(20,21,19,0.06)]'
-            : 'border-[#E6E4DD] hover:border-[#141513]/30'
-        }`}
+        initial={{ transform: 'scale(1)' }}
+        whileTap={reduce ? undefined : { transform: `scale(${scale.choice})` }}
+        transition={pressTransition}
       >
-        <div
-          className={`w-[30px] h-[30px] rounded-[9px] flex items-center justify-center shrink-0 ${
-            isActive ? 'bg-[#141513] text-[#A7E344]' : 'bg-[#F7F6F2] text-[#141513]'
+        <NavLink
+          to={item.to}
+          end={item.to === '/'}
+          onClick={() => setMobileMenuOpen(false)}
+          className={`bg-white border rounded-[16px] px-[10px] py-[12px] h-[78px] flex flex-col justify-between items-start transition-colors ${
+            isActive
+              ? 'border-[#141513] shadow-[0_1px_2px_rgba(20,21,19,0.06)]'
+              : 'border-[#E6E4DD] hover:border-[#141513]/30'
           }`}
         >
-          <item.icon size={15} weight={isActive ? 'fill' : 'bold'} />
-        </div>
-        <span className="text-[12px] font-semibold text-[#141513] leading-tight truncate w-full text-left">
-          {tileLabel}
-        </span>
-      </NavLink>
+          <div
+            className={`w-[30px] h-[30px] rounded-[9px] flex items-center justify-center shrink-0 transition-colors ${
+              isActive ? 'bg-[#141513] text-[#A7E344]' : 'bg-[#F7F6F2] text-[#141513]'
+            }`}
+          >
+            <item.icon size={15} weight={isActive ? 'fill' : 'bold'} />
+          </div>
+          <span className="text-[12px] font-semibold text-[#141513] leading-tight truncate w-full text-left">
+            {tileLabel}
+          </span>
+        </NavLink>
+      </motion.div>
     )
   }
 
@@ -227,9 +263,12 @@ export default function Layout() {
         </div>
 
         {/* WorkspaceSwitcher */}
-        <button
+        <motion.button
           type="button"
           onClick={() => navigate('/wallets')}
+          initial={{ transform: 'scale(1)' }}
+          whileTap={reduce ? undefined : { transform: `scale(${scale.choice})` }}
+          transition={pressTransition}
           className="bg-white border border-[#E6E4DD] rounded-[14px] px-[11px] py-[10px] flex items-center justify-between gap-2 shrink-0 w-full text-left hover:border-[#141513]/25 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-[9px] min-w-0">
@@ -248,18 +287,20 @@ export default function Layout() {
             </div>
           </div>
           <CaretUpDown size={14} className="text-[#8F9089] shrink-0" />
-        </button>
+        </motion.button>
 
         {/* NavList */}
-        <nav className="flex-1 overflow-y-auto flex flex-col gap-[2px] min-h-0 pr-0.5" aria-label="Navigasi utama">
-          {mainNavItems.map(renderDesktopNavLink)}
-          <div className="px-[10px] pt-3 pb-1">
-            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8F9089]">
-              PERENCANAAN
-            </span>
-          </div>
-          {planningNavItems.map(renderDesktopNavLink)}
-        </nav>
+        <LayoutGroup id="desktop-sidebar-nav">
+          <nav className="flex-1 overflow-y-auto flex flex-col gap-[2px] min-h-0 pr-0.5" aria-label="Navigasi utama">
+            {mainNavItems.map(renderDesktopNavLink)}
+            <div className="px-[10px] pt-3 pb-1">
+              <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8F9089]">
+                PERENCANAAN
+              </span>
+            </div>
+            {planningNavItems.map(renderDesktopNavLink)}
+          </nav>
+        </LayoutGroup>
 
         {/* SidebarCloseCard & Logout */}
         <div className="flex flex-col gap-2 shrink-0">
@@ -268,9 +309,11 @@ export default function Layout() {
               Anggaran {monthBudgetSummary.monthName}
             </p>
             <div className="w-full h-[5px] rounded-full bg-white/15 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#A7E344] transition-all duration-300"
-                style={{ width: `${monthBudgetSummary.pct}%` }}
+              <motion.div
+                className="h-full w-full rounded-full bg-[#A7E344]"
+                initial={false}
+                animate={{ transform: `translateX(${monthBudgetSummary.pct - 100}%)` }}
+                transition={reduce ? { duration: 0 } : progressTransition}
               />
             </div>
             <p className="text-[11px] text-[#9B9D96] leading-snug">
@@ -280,14 +323,17 @@ export default function Layout() {
             </p>
           </div>
 
-          <button
+          <motion.button
             type="button"
             onClick={handleLogout}
+            initial={{ transform: 'scale(1)' }}
+            whileTap={reduce ? undefined : { transform: `scale(${scale.press})` }}
+            transition={pressTransition}
             className="flex items-center gap-2.5 w-full px-[10px] py-2 rounded-[10px] text-[12.5px] font-medium text-[#5F605A] hover:text-[#F14E23] hover:bg-[#FFF0EB] transition-colors cursor-pointer"
           >
             <SignOut size={16} />
             <span>Keluar</span>
-          </button>
+          </motion.button>
         </div>
       </aside>
 
@@ -300,49 +346,68 @@ export default function Layout() {
         </main>
 
         {/* Mobile Floating Bottom Pill Nav (10:151) */}
-        <nav
-          aria-label="Navigasi cepat mobile"
-          className="md:hidden fixed bottom-3 left-3.5 right-3.5 z-30 pointer-events-none flex justify-center"
-        >
-          <div className="pointer-events-auto w-full max-w-[390px] bg-white/95 backdrop-blur-md border border-[#E6E4DD] rounded-full pl-[6px] pr-[12px] py-[5px] shadow-[0_12px_32px_rgba(20,21,19,0.16)] flex items-center justify-between">
-            {bottomTabs.map((tab) => {
-              const active =
-                tab.to === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.to)
-              return (
-                <button
-                  key={tab.to}
-                  type="button"
-                  onClick={() => navigate(tab.to)}
-                  className={`flex items-center gap-[5px] px-3 py-[9px] rounded-full text-[11.5px] font-semibold transition-all cursor-pointer ${
-                    active && !mobileMenuOpen
-                      ? 'bg-[#141513] text-[#FAFAF7]'
-                      : 'text-[#5F605A] hover:text-[#141513]'
-                  }`}
-                >
-                  {active && !mobileMenuOpen && (
+        <LayoutGroup id="mobile-bottom-nav">
+          <nav
+            aria-label="Navigasi cepat mobile"
+            className="md:hidden fixed bottom-3 left-3.5 right-3.5 z-30 pointer-events-none flex justify-center"
+          >
+            <div className="pointer-events-auto w-full max-w-[390px] bg-white/95 backdrop-blur-md border border-[#E6E4DD] rounded-full pl-[6px] pr-[12px] py-[5px] shadow-[0_12px_32px_rgba(20,21,19,0.16)] flex items-center justify-between">
+              {bottomTabs.map((tab) => {
+                const active =
+                  tab.to === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.to)
+                const isSelected = active && !mobileMenuOpen
+                return (
+                  <button
+                    key={tab.to}
+                    type="button"
+                    onClick={() => navigate(tab.to)}
+                    className={`relative flex items-center gap-[5px] px-3 py-[9px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                      isSelected ? 'text-[#FAFAF7]' : 'text-[#5F605A] hover:text-[#141513]'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="mobile-bottom-pill"
+                        transition={selectionTransition}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-[#141513]"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-[5px]">
+                      {isSelected && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#A7E344]" aria-hidden="true" />
+                      )}
+                      <span>{tab.label}</span>
+                    </span>
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-expanded={mobileMenuOpen}
+                className={`relative flex items-center gap-[5px] px-3 py-[9px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                  isMoreRoute || mobileMenuOpen ? 'text-[#FAFAF7]' : 'text-[#5F605A] hover:text-[#141513]'
+                }`}
+              >
+                {(isMoreRoute || mobileMenuOpen) && (
+                  <motion.span
+                    layoutId="mobile-bottom-pill"
+                    transition={selectionTransition}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-[#141513]"
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-[5px]">
+                  {(isMoreRoute || mobileMenuOpen) && (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#A7E344]" aria-hidden="true" />
                   )}
-                  <span>{tab.label}</span>
-                </button>
-              )
-            })}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-expanded={mobileMenuOpen}
-              className={`flex items-center gap-[5px] px-3 py-[9px] rounded-full text-[11.5px] font-semibold transition-all cursor-pointer ${
-                isMoreRoute || mobileMenuOpen
-                  ? 'bg-[#141513] text-[#FAFAF7]'
-                  : 'text-[#5F605A] hover:text-[#141513]'
-              }`}
-            >
-              {(isMoreRoute || mobileMenuOpen) && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#A7E344]" aria-hidden="true" />
-              )}
-              <span>Menu</span>
-            </button>
-          </div>
-        </nav>
+                  <span>Menu</span>
+                </span>
+              </button>
+            </div>
+          </nav>
+        </LayoutGroup>
       </div>
 
       {/* Mobile — Menu Drawer (11 Fitur) (11:165) */}
@@ -369,14 +434,17 @@ export default function Layout() {
           </div>
 
           <div className="pt-2 mt-1 border-t border-[#E6E4DD]">
-            <button
+            <motion.button
               type="button"
               onClick={handleLogout}
+              initial={{ transform: 'scale(1)' }}
+              whileTap={reduce ? undefined : { transform: `scale(${scale.press})` }}
+              transition={pressTransition}
               className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-[14px] bg-[#FFF0EB] text-[#F14E23] hover:bg-[#FFE3D9] text-[12.5px] font-semibold transition-colors cursor-pointer"
             >
               <SignOut size={16} weight="bold" />
               <span>Keluar</span>
-            </button>
+            </motion.button>
           </div>
         </div>
       </ModalSheet>

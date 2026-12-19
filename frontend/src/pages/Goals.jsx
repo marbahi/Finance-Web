@@ -406,7 +406,7 @@ export default function Goals() {
 
         <div className="w-full h-[6px] rounded-full bg-[#2C2E29] overflow-hidden">
           <div
-            className="h-full rounded-full bg-[#A7E344] transition-all duration-300"
+            className="h-full rounded-full bg-[#A7E344] transition-[width] duration-300"
             style={{ width: `${summary.overallPct}%` }}
           />
         </div>
@@ -486,7 +486,7 @@ export default function Goals() {
           return (
             <article
               key={g.id}
-              className={`bg-white rounded-[16px] md:rounded-[18px] px-4 py-3.5 md:px-[20px] md:py-[18px] flex flex-col justify-between gap-2.5 md:gap-[14px] shadow-[0_1px_2px_rgba(20,21,19,0.04),0_8px_24px_rgba(20,21,19,0.04)] transition-all ${
+              className={`bg-white rounded-[16px] md:rounded-[18px] px-4 py-3.5 md:px-[20px] md:py-[18px] flex flex-col justify-between gap-2.5 md:gap-[14px] shadow-[0_1px_2px_rgba(20,21,19,0.04),0_8px_24px_rgba(20,21,19,0.04)] transition-[border-color,box-shadow] ${
                 achieved
                   ? 'border-[1.5px] border-[#A7E344]'
                   : 'border border-[#E6E4DD]'
@@ -607,7 +607,7 @@ export default function Goals() {
                 {/* Progress Bar */}
                 <div className="h-[6px] md:h-[7px] w-full bg-[#F7F6F2] rounded-full overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all duration-300"
+                    className="h-full rounded-full transition-[width,background-color] duration-300"
                     style={{
                       width: `${pct}%`,
                       backgroundColor: achieved ? '#A7E344' : cardColor,
@@ -942,8 +942,8 @@ export default function Goals() {
                     aria-label={`Pilih warna ${c}`}
                     aria-pressed={selected}
                     onClick={() => setForm((f) => ({ ...f, color: c }))}
-                    className={`w-[28px] h-[28px] rounded-full transition-all cursor-pointer ${
-                      selected ? 'ring-2 ring-offset-2 ring-[#141513]' : 'hover:scale-105'
+                    className={`w-[28px] h-[28px] rounded-full transition-shadow cursor-pointer ${
+                      selected ? 'ring-2 ring-offset-2 ring-[#141513]' : 'hover:ring-2 hover:ring-offset-1 hover:ring-[#141513]/30'
                     }`}
                     style={{ backgroundColor: c }}
                   />

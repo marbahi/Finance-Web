@@ -623,10 +623,10 @@ export default function Categories() {
                     aria-label={`Pilih warna ${swatch}`}
                     aria-pressed={selected}
                     onClick={() => setForm((f) => ({ ...f, color: swatch }))}
-                    className={`w-[30px] h-[30px] rounded-[10px] transition-all cursor-pointer ${
+                    className={`w-[30px] h-[30px] rounded-[10px] transition-[border-color,box-shadow] cursor-pointer ${
                       selected
                         ? 'border-2 border-[#141513] ring-2 ring-offset-1 ring-[#141513]/25'
-                        : 'border border-black/10 hover:scale-105'
+                        : 'border border-black/10 hover:border-[#141513]/45'
                     }`}
                     style={{ backgroundColor: swatch }}
                   />

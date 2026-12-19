@@ -501,7 +501,7 @@ export default function Recurring() {
           return (
             <div
               key={item.id}
-              className={`bg-white border border-[#E6E4DD] rounded-[16px] shadow-[0_1px_2px_rgba(20,21,19,0.04),0_8px_24px_rgba(20,21,19,0.04)] px-[14px] py-[12px] md:px-5 md:py-4 transition-all ${
+              className={`bg-white border border-[#E6E4DD] rounded-[16px] shadow-[0_1px_2px_rgba(20,21,19,0.04),0_8px_24px_rgba(20,21,19,0.04)] px-[14px] py-[12px] md:px-5 md:py-4 transition-opacity ${
                 isPaused ? 'opacity-65' : ''
               }`}
             >

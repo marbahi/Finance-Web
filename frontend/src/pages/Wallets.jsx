@@ -540,7 +540,7 @@ export default function Wallets() {
                     setSelectedWalletId((prev) => (prev === w.id ? null : w.id))
                   }
                 }}
-                className={`bg-white rounded-[22px] p-[18px] flex flex-col gap-3 transition-all cursor-pointer shadow-[0_1px_2px_rgba(20,21,19,0.04),0_8px_24px_rgba(20,21,19,0.04)] ${
+                className={`bg-white rounded-[22px] p-[18px] flex flex-col gap-3 transition-[border-color,box-shadow] cursor-pointer shadow-[0_1px_2px_rgba(20,21,19,0.04),0_8px_24px_rgba(20,21,19,0.04)] ${
                   isSelected
                     ? 'border-[1.5px] border-[#141513]'
                     : 'border border-[#E6E4DD] hover:border-[#CFCDC4]'
@@ -624,7 +624,7 @@ export default function Wallets() {
                   <div className="border-t border-[#F0EFE9] pt-2.5 flex flex-col gap-1.5">
                     <div className="h-[5px] w-full rounded-full bg-[#EAE8E1] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#F14E23] transition-all duration-300"
+                        className="h-full rounded-full bg-[#F14E23] transition-[width] duration-300"
                         style={{ width: `${usedPct}%` }}
                       />
                     </div>
@@ -829,7 +829,7 @@ export default function Wallets() {
                     aria-label={`Pilih warna ${c}`}
                     aria-pressed={selected}
                     onClick={() => setForm((f) => ({ ...f, color: c }))}
-                    className={`w-[30px] h-[30px] rounded-[10px] transition-all cursor-pointer ${
+                    className={`w-[30px] h-[30px] rounded-[10px] transition-[border-color,box-shadow] cursor-pointer ${
                       selected ? 'border-2 border-[#141513] ring-1 ring-[#141513]/20' : ''
                     }`}
                     style={{ backgroundColor: c }}

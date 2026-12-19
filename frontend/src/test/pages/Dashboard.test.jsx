@@ -205,7 +205,7 @@ describe('Dashboard', () => {
     })
   })
 
-  it('membuka quick search dengan tombol pencarian dan Ctrl+K serta memicu openMobileMenu', () => {
+  it('membuka quick search dengan tombol pencarian dan Ctrl+K serta memicu openMobileMenu', async () => {
     const openMobileMenu = vi.fn()
     renderDashboard(openMobileMenu)
 
@@ -219,7 +219,9 @@ describe('Dashboard', () => {
     expect(screen.getAllByText(/Mandiri/).length).toBeGreaterThanOrEqual(1)
 
     fireEvent.keyDown(window, { key: 'Escape' })
-    expect(screen.queryByText('Pencarian Cepat')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByText('Pencarian Cepat')).not.toBeInTheDocument()
+    })
   })
 
   it('menampilkan empty state dengan baik ketika data kosong', () => {

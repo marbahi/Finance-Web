@@ -1,5 +1,13 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
+import {
+  ReducedMotionConfig,
+  scale,
+  spring,
+  useShouldReduceMotion,
+  useTempoTransition,
+} from '@animate-ui/react/utils/motion'
 import {
   MagnifyingGlass,
   Bell,
@@ -168,6 +176,62 @@ function HeroSparkline({ values, heightClass = 'h-[46px]', gradientId = 'fm-spar
       />
       <circle cx={last.x} cy={last.y} r="3.5" fill="#A7E344" />
     </svg>
+  )
+}
+
+function NotifPopover({ attentionItems, renderAttentionIcon, handleAttentionAction }) {
+  const reduce = useShouldReduceMotion()
+  const popTransition = useTempoTransition(spring.pop)
+  const hidden = { opacity: 0, scale: reduce ? 1 : scale.popover }
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-label="Ringkasan notifikasi"
+      initial={hidden}
+      animate={{ opacity: 1, scale: 1, transition: popTransition }}
+      exit={{ ...hidden, transition: popTransition }}
+      style={{ transformOrigin: 'top right' }}
+      className="hidden md:block absolute right-0 mt-2 w-[340px] bg-white border border-[#E6E4DD] rounded-[20px] shadow-[0_12px_32px_rgba(20,21,19,0.16)] p-4 z-40"
+    >
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-[13.5px] font-bold text-[#141513]">Notifikasi &amp; Pengingat</span>
+        <span className="text-[11px] font-mono-num text-[#8F9089]">
+          {attentionItems.length} aktif
+        </span>
+      </div>
+      {attentionItems.length > 0 ? (
+        <div className="flex flex-col gap-2 max-h-[280px] overflow-y-auto">
+          {attentionItems.map((item) => (
+            <div
+              key={item.id}
+              className="bg-[#F7F6F2] rounded-[12px] p-2.5 flex items-center justify-between gap-2.5"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                {renderAttentionIcon(item.tone)}
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-semibold text-[#141513] truncate">
+                    {item.title}
+                  </p>
+                  <p className="text-[11px] text-[#8F9089] truncate">{item.subtitle}</p>
+                </div>
+              </div>
+              <Button
+                variant="pill"
+                onClick={() => handleAttentionAction(item)}
+                className="shrink-0"
+              >
+                {item.actionLabel}
+              </Button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-[12px] text-[#8F9089] py-4 text-center">
+          Semua beres! Tidak ada pengingat mendesak saat ini.
+        </p>
+      )}
+    </motion.div>
   )
 }
 
@@ -951,51 +1015,18 @@ export default function Dashboard() {
               )}
             </button>
 
-            {notifOpen && (
-              <div
-                role="dialog"
-                aria-label="Ringkasan notifikasi"
-                className="hidden md:block absolute right-0 mt-2 w-[340px] bg-white border border-[#E6E4DD] rounded-[20px] shadow-[0_12px_32px_rgba(20,21,19,0.16)] p-4 z-40"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[13.5px] font-bold text-[#141513]">Notifikasi &amp; Pengingat</span>
-                  <span className="text-[11px] font-mono-num text-[#8F9089]">
-                    {attentionItems.length} aktif
-                  </span>
-                </div>
-                {attentionItems.length > 0 ? (
-                  <div className="flex flex-col gap-2 max-h-[280px] overflow-y-auto">
-                    {attentionItems.map((item) => (
-                      <div
-                        key={item.id}
-                        className="bg-[#F7F6F2] rounded-[12px] p-2.5 flex items-center justify-between gap-2.5"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          {renderAttentionIcon(item.tone)}
-                          <div className="min-w-0">
-                            <p className="text-[12.5px] font-semibold text-[#141513] truncate">
-                              {item.title}
-                            </p>
-                            <p className="text-[11px] text-[#8F9089] truncate">{item.subtitle}</p>
-                          </div>
-                        </div>
-                        <Button
-                          variant="pill"
-                          onClick={() => handleAttentionAction(item)}
-                          className="shrink-0"
-                        >
-                          {item.actionLabel}
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-[12px] text-[#8F9089] py-4 text-center">
-                    Semua beres! Tidak ada pengingat mendesak saat ini.
-                  </p>
+            <ReducedMotionConfig>
+              <AnimatePresence>
+                {notifOpen && (
+                  <NotifPopover
+                    key="notif-popover"
+                    attentionItems={attentionItems}
+                    renderAttentionIcon={renderAttentionIcon}
+                    handleAttentionAction={handleAttentionAction}
+                  />
                 )}
-              </div>
-            )}
+              </AnimatePresence>
+            </ReducedMotionConfig>
           </div>
 
           <Button variant="secondary" onClick={openQuickTransfer}>
@@ -1180,15 +1211,15 @@ export default function Dashboard() {
 
         <div className="flex gap-1 w-full" aria-hidden="true">
           <div
-            className="h-[10px] rounded-full bg-[#A7E344] transition-all"
+            className="h-[10px] rounded-full bg-[#A7E344] transition-[width] duration-300"
             style={{ width: `${segmentWidths.net}%` }}
           />
           <div
-            className="h-[10px] rounded-full bg-[#E8A422] transition-all"
+            className="h-[10px] rounded-full bg-[#E8A422] transition-[width] duration-300"
             style={{ width: `${segmentWidths.budget}%` }}
           />
           <div
-            className="h-[10px] rounded-full bg-[#F14E23] transition-all"
+            className="h-[10px] rounded-full bg-[#F14E23] transition-[width] duration-300"
             style={{ width: `${segmentWidths.due}%` }}
           />
         </div>
@@ -1276,7 +1307,7 @@ export default function Dashboard() {
                       </span>
                     )}
                     <div
-                      className={`w-full max-w-[38px] rounded-[9px] border transition-all ${
+                      className={`w-full max-w-[38px] rounded-[9px] border transition-[height,background-color,border-color] duration-200 ${
                         m.isCurrent
                           ? 'bg-[#F14E23] border-[#F14E23]'
                           : 'fm-hatched border-[#DEDCD4]'
@@ -1477,11 +1508,11 @@ export default function Dashboard() {
                       >
                         <div className="flex items-end gap-[3px] md:gap-[4px] h-[112px]">
                           <div
-                            className="w-[10px] xl:w-[12px] rounded-t-[5px] rounded-b-[2px] bg-[#141513] transition-all"
+                            className="w-[10px] xl:w-[12px] rounded-t-[5px] rounded-b-[2px] bg-[#141513] transition-[height] duration-200"
                             style={{ height: `${inH}px` }}
                           />
                           <div
-                            className={`w-[10px] xl:w-[12px] rounded-t-[5px] rounded-b-[2px] transition-all ${
+                            className={`w-[10px] xl:w-[12px] rounded-t-[5px] rounded-b-[2px] transition-[height,background-color] duration-200 ${
                               isActive
                                 ? 'bg-[#F14E23]'
                                 : 'bg-[#C5C4BD] group-hover:bg-[#9E9C93]'
@@ -1628,7 +1659,7 @@ export default function Dashboard() {
                   <div className="relative h-[12px] flex items-center">
                     <div className="w-full h-[6px] rounded-full bg-[#EAE8E1] overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all ${barColor}`}
+                        className={`h-full rounded-full transition-[width,background-color] duration-300 ${barColor}`}
                         style={{ width: `${clampedPct}%` }}
                       />
                     </div>
@@ -1783,6 +1814,7 @@ export default function Dashboard() {
         title="Pencarian Cepat"
         subtitle="Cari transaksi, dompet, hutang, atau target (⌘K)"
         maxWidth="max-w-lg"
+        variant="palette"
       >
         <div className="flex flex-col gap-3">
           <div className="relative">

@@ -477,7 +477,7 @@ export default function Budgets() {
         </div>
         <div className="w-full h-[6px] rounded-full bg-white/15 overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-300 ${
+            className={`h-full rounded-full transition-[width,background-color] duration-300 ${
               overallPct > 100 ? 'bg-[#F14E23]' : 'bg-[#A7E344]'
             }`}
             style={{ width: `${overallPctClamped}%` }}
@@ -523,7 +523,7 @@ export default function Budgets() {
           </div>
           <div className="w-full h-[6px] rounded-full bg-white/15 overflow-hidden">
             <div
-              className={`h-full rounded-full transition-all duration-300 ${
+              className={`h-full rounded-full transition-[width,background-color] duration-300 ${
                 overallPct > 100 ? 'bg-[#F14E23]' : 'bg-[#A7E344]'
               }`}
               style={{ width: `${overallPctClamped}%` }}
@@ -638,7 +638,7 @@ export default function Budgets() {
                 <div className="relative h-[12px] w-full flex items-center">
                   <div className="w-full h-[7px] rounded-full bg-[#EAE8E1] overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+                      className={`h-full rounded-full transition-[width,background-color] duration-300 ${barColor}`}
                       style={{ width: `${b.pctClamped}%` }}
                     />
                   </div>
