@@ -67,4 +67,69 @@ describe('Templates', () => {
       }),
     )
   })
+
+  it('memfilter template berdasarkan tipe dan kata kunci pencarian', async () => {
+    const user = userEvent.setup()
+    render(<MemoryRouter><Templates /></MemoryRouter>)
+
+    await user.click(screen.getByRole('tab', { name: 'Pemasukan (1)' }))
+    expect(screen.queryByText('Bayar Listrik')).not.toBeInTheDocument()
+    expect(screen.getByText('Gaji Bulanan')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Semua (2)' }))
+    expect(screen.getByText('Bayar Listrik')).toBeInTheDocument()
+
+    await user.type(screen.getByPlaceholderText('Cari template atau kategori...'), 'Listrik')
+    expect(screen.getByText('Bayar Listrik')).toBeInTheDocument()
+    expect(screen.queryByText('Gaji Bulanan')).not.toBeInTheDocument()
+  })
+
+  it('dapat menambah, mengedit, dan menghapus template', async () => {
+    const user = userEvent.setup()
+    render(<MemoryRouter><Templates /></MemoryRouter>)
+
+    // Tambah
+    const addButtons = screen.getAllByRole('button', { name: /Tambah Template/i })
+    await user.click(addButtons[0])
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Nama Template'), 'Makan Siang')
+    await user.type(screen.getByLabelText('Jumlah (Rp)'), '45000')
+    await user.type(screen.getByLabelText('Memo (opsional)'), 'Kantin kantor')
+    await user.click(screen.getByRole('button', { name: 'Simpan Template' }))
+
+    expect(mocks.createTemplate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Makan Siang',
+        type: 'expense',
+        amount: 45000,
+        category: 'Listrik',
+        wallet: 'Tunai',
+        memo: 'Kantin kantor',
+      }),
+    )
+
+    // Edit
+    await user.click(screen.getByRole('button', { name: 'Edit Bayar Listrik' }))
+    const nameInput = screen.getByLabelText('Nama Template')
+    await user.clear(nameInput)
+    await user.type(nameInput, 'Token Listrik')
+    await user.click(screen.getByRole('button', { name: 'Simpan Template' }))
+
+    expect(mocks.updateTemplate).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({
+        name: 'Token Listrik',
+        type: 'expense',
+        amount: 300000,
+      }),
+    )
+
+    // Hapus
+    await user.click(screen.getByRole('button', { name: 'Hapus Bayar Listrik' }))
+    expect(screen.getByText('Hapus Template?')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Hapus' }))
+
+    expect(mocks.deleteTemplate).toHaveBeenCalledWith(1)
+  })
 })

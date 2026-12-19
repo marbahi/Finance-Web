@@ -1,298 +1,725 @@
-import { useState } from 'react'
-import { Plus, PencilSimple, Trash, X, CaretDown, CaretRight, MagnifyingGlass } from '@phosphor-icons/react'
+import { useState, useMemo } from 'react'
+import { useOutletContext } from 'react-router-dom'
+import {
+  Plus,
+  PencilSimple,
+  Trash,
+  CaretDown,
+  CaretRight,
+  MagnifyingGlass,
+  List,
+  X,
+} from '@phosphor-icons/react'
 import { useDummy } from '../data/DummyContext'
+import { useAuth } from '../context/AuthContext'
+import ModalSheet from '../components/ui/ModalSheet'
+import { Button } from '../components/ui/StatusPill'
+import SegmentedControl from '../components/ui/SegmentedControl'
+
+const EMPTY_LIST = []
+
+const COLOR_SWATCHES = [
+  '#dc2626',
+  '#ea580c',
+  '#db2777',
+  '#2563eb',
+  '#059669',
+  '#0891b2',
+  '#7c3aed',
+  '#4f46e5',
+]
+
+function getInitials(name) {
+  const cleaned = String(name || '').trim()
+  if (!cleaned) return 'PG'
+  const parts = cleaned.split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase()
+  }
+  return cleaned.slice(0, 2).toUpperCase()
+}
+
+function getPreviewNames(list, limit = 3) {
+  if (!list.length) return 'Belum ada data'
+  const names = list.slice(0, limit).map((c) => c.name)
+  return list.length > limit ? `${names.join(', ')}, dll.` : names.join(', ')
+}
+
+function parseSubcategories(raw) {
+  const seen = new Set()
+  const result = []
+  for (const part of String(raw || '').split(',')) {
+    const trimmed = part.trim()
+    if (!trimmed) continue
+    const key = trimmed.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    result.push(trimmed)
+  }
+  return result
+}
 
 export default function Categories() {
-  const { loading, categories, createCategory, updateCategory, deleteCategory } = useDummy()
+  const dummy = useDummy() || {}
+  const loading = Boolean(dummy.loading)
+  const categories = dummy.categories ?? EMPTY_LIST
+  const { createCategory, updateCategory, deleteCategory } = dummy
+
+  let auth = null
+  try {
+    auth = useAuth()
+  } catch {
+    auth = null
+  }
+
+  const outletContext = useOutletContext() || {}
+  const { openMobileMenu } = outletContext
+
   const [showModal, setShowModal] = useState(false)
   const [editId, setEditId] = useState(null)
-  const [deleteId, setDeleteId] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const [search, setSearch] = useState('')
   const [filterType, setFilterType] = useState('all')
   const [expanded, setExpanded] = useState({})
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState('')
 
   const [form, setForm] = useState({
-    name: '', type: 'expense', color: '#3568E8', subcategories: '',
+    name: '',
+    type: 'expense',
+    color: '#dc2626',
+    subcategories: '',
   })
 
-  const filtered = categories.filter(c => {
-    if (filterType !== 'all' && c.type !== filterType) return false
-    if (search && !c.name.toLowerCase().includes(search.toLowerCase())) return false
-    return true
-  })
+  const displayName = auth?.user?.username || 'Pengguna'
+  const initials = getInitials(displayName)
 
-  const incomeCount = categories.filter(c => c.type === 'income').length
-  const expenseCount = categories.filter(c => c.type === 'expense').length
+  const summary = useMemo(() => {
+    const incomeList = categories.filter((c) => c.type === 'income')
+    const expenseList = categories.filter((c) => c.type === 'expense')
+    const incomeSubCount = incomeList.reduce(
+      (sum, c) => sum + (Array.isArray(c.subcategories) ? c.subcategories.length : 0),
+      0
+    )
+    const expenseSubCount = expenseList.reduce(
+      (sum, c) => sum + (Array.isArray(c.subcategories) ? c.subcategories.length : 0),
+      0
+    )
+
+    return {
+      totalCount: categories.length,
+      incomeCount: incomeList.length,
+      expenseCount: expenseList.length,
+      totalSubCount: incomeSubCount + expenseSubCount,
+      incomeSubCount,
+      expenseSubCount,
+      incomePreview: getPreviewNames(incomeList, 3),
+      expensePreview: getPreviewNames(expenseList, 2),
+    }
+  }, [categories])
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    return categories.filter((c) => {
+      if (filterType !== 'all' && c.type !== filterType) return false
+      if (!query) return true
+      const nameMatch = String(c.name || '').toLowerCase().includes(query)
+      const subMatch = (c.subcategories || []).some((s) =>
+        String(s).toLowerCase().includes(query)
+      )
+      return nameMatch || subMatch
+    })
+  }, [categories, filterType, search])
+
+  const filterOptions = useMemo(
+    () => [
+      { value: 'all', label: `Semua (${summary.totalCount})` },
+      { value: 'expense', label: `Pengeluaran (${summary.expenseCount})` },
+      { value: 'income', label: `Pemasukan (${summary.incomeCount})` },
+    ],
+    [summary.totalCount, summary.expenseCount, summary.incomeCount]
+  )
+
+  const parsedFormSubcategories = useMemo(
+    () => parseSubcategories(form.subcategories),
+    [form.subcategories]
+  )
+
+  const availableSwatches = useMemo(() => {
+    if (!form.color || COLOR_SWATCHES.includes(form.color)) {
+      return COLOR_SWATCHES
+    }
+    return [form.color, ...COLOR_SWATCHES]
+  }, [form.color])
 
   function openAdd() {
     setEditId(null)
-    setForm({ name: '', type: 'expense', color: '#3568E8', subcategories: '' })
+    setFormError('')
+    setForm({
+      name: '',
+      type: filterType === 'income' ? 'income' : 'expense',
+      color: filterType === 'income' ? '#059669' : '#dc2626',
+      subcategories: '',
+    })
     setShowModal(true)
   }
 
   function openEdit(c) {
     setEditId(c.id)
+    setFormError('')
     setForm({
-      name: c.name, type: c.type, color: c.color,
+      name: c.name || '',
+      type: c.type || 'expense',
+      color: c.color || '#dc2626',
       subcategories: (c.subcategories || []).join(', '),
     })
     setShowModal(true)
   }
 
-  async function save() {
+  function removeFormSubcategory(subToRemove) {
+    const remaining = parsedFormSubcategories.filter((s) => s !== subToRemove)
+    setForm((prev) => ({ ...prev, subcategories: remaining.join(', ') }))
+  }
+
+  async function save(e) {
+    if (e) e.preventDefault()
+    if (!form.name.trim()) {
+      setFormError('Nama kategori wajib diisi.')
+      return
+    }
     const data = {
-      name: form.name,
+      name: form.name.trim(),
       type: form.type,
       color: form.color,
-      subcategories: form.subcategories.split(',').map(s => s.trim()).filter(Boolean),
+      subcategories: parsedFormSubcategories,
     }
+    setSaving(true)
+    setFormError('')
     try {
       if (editId) {
-        await updateCategory(editId, data)
+        await updateCategory?.(editId, data)
       } else {
-        await createCategory(data)
+        await createCategory?.(data)
       }
       setShowModal(false)
-    } catch (e) {
-      alert('Gagal menyimpan: ' + e.message)
+    } catch (err) {
+      setFormError(err?.message || 'Gagal menyimpan kategori.')
+    } finally {
+      setSaving(false)
     }
   }
 
   async function confirmDelete() {
+    if (!deleteTarget) return
+    setSaving(true)
     try {
-      await deleteCategory(deleteId)
-      setDeleteId(null)
-    } catch (e) {
-      alert('Gagal menghapus: ' + e.message)
+      await deleteCategory?.(deleteTarget.id)
+      setDeleteTarget(null)
+    } catch (err) {
+      setFormError(err?.message || 'Gagal menghapus kategori.')
+    } finally {
+      setSaving(false)
     }
   }
 
   function toggleExpand(id) {
-    setExpanded(prev => ({ ...prev, [id]: !prev[id] }))
+    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
   if (loading) {
     return (
       <div className="p-5 md:p-8 font-sans flex items-center justify-center min-h-[60vh]">
-        <div className="text-sm text-[#9E9C93]">Memuat data...</div>
+        <div className="text-sm text-[#8F9089]">Memuat data...</div>
       </div>
     )
   }
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 font-sans space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9E9C93]">Klasifikasi Transaksi</p>
-          <h1 className="text-2xl md:text-[28px] font-bold text-[#141513] tracking-tight mt-0.5">Kategori</h1>
-          <p className="text-xs sm:text-sm text-[#6B6961] mt-0.5">{incomeCount} pemasukan · {expenseCount} pengeluaran</p>
+    <div className="px-4 pt-[18px] pb-8 md:px-[30px] md:pt-[24px] md:pb-8 font-sans space-y-3 md:space-y-[18px]">
+      {/* Mobile Header (28:796) */}
+      <header className="flex md:hidden items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-[11px] bg-[#141513] flex items-center justify-center shrink-0">
+            <span className="text-[12px] font-bold text-[#A7E344] leading-none">{initials}</span>
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8F9089] leading-tight">
+              {summary.totalCount} KATEGORI
+            </p>
+            <h1 className="text-[18px] font-bold text-[#141513] tracking-[-0.015em] leading-tight">
+              Kategori
+            </h1>
+          </div>
         </div>
-        <button
-          onClick={openAdd}
-          className="hidden md:flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-full fm-cta-vermilion transition-all"
-        >
-          <Plus size={15} weight="bold" />
-          Tambah Kategori
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => openMobileMenu?.()}
+            aria-label="Buka menu"
+            className="w-9 h-9 rounded-full bg-white border border-[#E6E4DD] flex items-center justify-center text-[#141513] hover:bg-[#F7F6F2] transition-colors cursor-pointer"
+          >
+            <List size={16} weight="bold" />
+          </button>
+          <button
+            type="button"
+            onClick={openAdd}
+            aria-label="Tambah kategori"
+            className="w-9 h-9 rounded-full bg-[#F14E23] text-white shadow-[0_6px_16px_rgba(241,78,35,0.24)] flex items-center justify-center hover:bg-[#DC4118] transition-colors cursor-pointer"
+          >
+            <Plus size={16} weight="bold" />
+          </button>
+        </div>
+      </header>
+
+      {/* Desktop Header (28:591) */}
+      <header className="hidden md:flex items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8F9089]">
+            PENGELOMPOKAN
+          </p>
+          <h1 className="text-[27px] font-bold text-[#141513] tracking-[-0.02em] leading-tight mt-0.5">
+            Kategori
+          </h1>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="relative w-[240px]">
+            <MagnifyingGlass
+              size={14}
+              className="absolute left-[13px] top-1/2 -translate-y-1/2 text-[#8F9089] pointer-events-none"
+            />
+            <input
+              type="text"
+              placeholder="Cari kategori..."
+              aria-label="Cari kategori"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-9 pr-4 py-[8px] text-[12.5px] text-[#141513] placeholder:text-[#8F9089] bg-white border border-[#E6E4DD] rounded-full focus:outline-none focus:ring-2 focus:ring-[#141513]/15"
+            />
+          </div>
+          <Button variant="primary" onClick={openAdd}>
+            <Plus size={14} weight="bold" />
+            <span>Tambah kategori</span>
+          </Button>
+        </div>
+      </header>
+
+      {/* Mobile Hero Summary Card (28:810) */}
+      <section className="md:hidden bg-[#141513] rounded-[22px] px-[18px] py-4 flex flex-col gap-2.5 text-[#FAFAF7]">
+        <p className="text-[11.5px] text-[#9B9D96]">
+          Ringkasan kategori · {summary.totalSubCount} subkategori
+        </p>
+        <div className="text-[25px] font-bold tracking-[-0.02em] leading-tight text-[#FAFAF7]">
+          {summary.totalCount} Kategori
+        </div>
+        <div className="grid grid-cols-2 gap-3 pt-0.5">
+          <div className="min-w-0">
+            <p className="text-[10.5px] text-[#9B9D96]">Pemasukan</p>
+            <p className="text-[13.5px] font-bold text-[#A7E344] mt-0.5 truncate">
+              {summary.incomeCount} Kategori
+            </p>
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10.5px] text-[#9B9D96]">Pengeluaran</p>
+            <p className="text-[13.5px] font-bold text-[#FF7E5C] mt-0.5 truncate">
+              {summary.expenseCount} Kategori
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Desktop Summary Cards (28:603) */}
+      <section className="hidden md:grid md:grid-cols-3 gap-4">
+        <div className="bg-[#141513] rounded-[20px] px-5 py-[18px] flex flex-col gap-[5px] text-[#FAFAF7]">
+          <span className="text-[12px] text-[#9B9D96]">Total kategori aktif</span>
+          <div className="text-[26px] font-bold text-[#FAFAF7] tracking-[-0.02em] leading-tight">
+            {summary.totalCount} Kategori
+          </div>
+          <p className="text-[11px] text-[#A7E344]">
+            {summary.incomeCount} pemasukan · {summary.expenseCount} pengeluaran · {summary.totalSubCount} subkategori
+          </p>
+        </div>
+
+        <div className="fm-card !rounded-[20px] px-5 py-[18px] flex flex-col gap-[5px]">
+          <span className="text-[12px] text-[#8F9089]">Kategori Pengeluaran</span>
+          <div className="text-[26px] font-bold text-[#F14E23] tracking-[-0.02em] leading-tight">
+            {summary.expenseCount} Kategori
+          </div>
+          <p className="text-[11px] text-[#5F605A] truncate">
+            {summary.expenseSubCount} subkategori · {summary.expensePreview}
+          </p>
+        </div>
+
+        <div className="fm-card !rounded-[20px] px-5 py-[18px] flex flex-col gap-[5px]">
+          <span className="text-[12px] text-[#8F9089]">Kategori Pemasukan</span>
+          <div className="text-[26px] font-bold text-[#356000] tracking-[-0.02em] leading-tight">
+            {summary.incomeCount} Kategori
+          </div>
+          <p className="text-[11px] text-[#5F605A] truncate">
+            {summary.incomeSubCount} subkategori · {summary.incomePreview}
+          </p>
+        </div>
+      </section>
+
+      {/* Mobile Search Input (28:820) */}
+      <div className="md:hidden relative">
+        <MagnifyingGlass
+          size={14}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8F9089] pointer-events-none"
+        />
+        <input
+          type="text"
+          placeholder="Cari kategori..."
+          aria-label="Cari kategori mobile"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full pl-8 pr-4 py-[9px] text-[12px] text-[#141513] placeholder:text-[#8F9089] bg-white border border-[#E6E4DD] rounded-full focus:outline-none focus:ring-2 focus:ring-[#141513]/15"
+        />
       </div>
 
-      {/* Filter Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative max-w-xs w-full">
-          <MagnifyingGlass size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9E9C93]" />
-          <input
-            type="text"
-            placeholder="Cari kategori..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm bg-white border border-[#E6E4DD] rounded-full focus:outline-none focus:ring-2 focus:ring-[#141513]/15"
+      {/* Filter Bar (28:616 & 28:825) */}
+      <div className="flex items-center justify-between gap-3">
+        {/* Desktop Segmented Filter */}
+        <div className="hidden md:block">
+          <SegmentedControl
+            options={filterOptions}
+            value={filterType}
+            onChange={setFilterType}
+            size="sm"
+            ariaLabel="Filter tipe kategori"
           />
         </div>
-        <div className="flex gap-1 bg-white border border-[#E6E4DD] rounded-full p-1 w-fit">
-          {[
-            { key: 'all', label: 'Semua' },
-            { key: 'income', label: 'Pemasukan' },
-            { key: 'expense', label: 'Pengeluaran' },
-          ].map(f => (
-            <button
-              key={f.key}
-              onClick={() => setFilterType(f.key)}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors ${
-                filterType === f.key ? 'bg-[#141513] text-white' : 'text-[#6B6961] hover:text-[#141513]'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+
+        {/* Mobile Separate Filter Pills */}
+        <div
+          role="tablist"
+          aria-label="Filter tipe kategori mobile"
+          className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-0.5 w-full"
+        >
+          {filterOptions.map((opt) => {
+            const active = filterType === opt.value
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilterType(opt.value)}
+                className={`px-3 py-1.5 rounded-full text-[11.5px] whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                  active
+                    ? 'bg-[#141513] text-[#FAFAF7] font-semibold'
+                    : 'bg-white border border-[#E6E4DD] text-[#5F605A] font-medium hover:text-[#141513]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            )
+          })}
         </div>
+
+        <p className="hidden md:block text-[12px] text-[#8F9089] shrink-0">
+          Klik panah untuk melihat subkategori
+        </p>
       </div>
 
-      {/* Category List */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        {filtered.map((c) => {
-          const isExpense = c.type === 'expense'
-          return (
-            <div key={c.id} className="fm-card overflow-hidden">
-              {/* Header */}
-              <div className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: c.color + '18' }}>
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: c.color }} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold text-[#141513]">{c.name}</div>
-                    <div className={`text-[11px] font-semibold mt-0.5 ${
-                      isExpense ? 'text-[#F14E23]' : 'text-[#356000]'
-                    }`}>
-                      {isExpense ? 'Pengeluaran' : 'Pemasukan'}
+      {/* Category Grid / Stack */}
+      {filtered.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4 items-start">
+          {filtered.map((c) => {
+            const isExpense = c.type === 'expense'
+            const isExpanded = Boolean(expanded[c.id])
+            const subcategories = Array.isArray(c.subcategories) ? c.subcategories : EMPTY_LIST
+            const color = c.color || (isExpense ? '#dc2626' : '#059669')
+
+            return (
+              <article
+                key={c.id}
+                className={`bg-white rounded-[22px] shadow-[0_1px_2px_rgba(20,21,19,0.04),0_8px_24px_rgba(20,21,19,0.04)] overflow-hidden transition-colors ${
+                  isExpanded
+                    ? 'border-[1.5px] border-[#141513]'
+                    : 'border border-[#E6E4DD]'
+                }`}
+              >
+                <div className="p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className="w-[38px] h-[38px] rounded-[11px] flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: `${color}18` }}
+                    >
+                      <span
+                        className="w-3 h-3 rounded-full"
+                        style={{ backgroundColor: color }}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-[14px] font-bold text-[#141513] leading-snug truncate">
+                        {c.name}
+                      </h2>
+                      <p
+                        className={`text-[11.5px] font-semibold mt-0.5 leading-snug ${
+                          isExpense ? 'text-[#F14E23]' : 'text-[#356000]'
+                        }`}
+                      >
+                        {isExpense ? 'Pengeluaran' : 'Pemasukan'} · {subcategories.length} sub
+                      </p>
                     </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => toggleExpand(c.id)}
-                    className="p-2 rounded-lg text-[#9E9C93] hover:text-[#141513] hover:bg-[#ECEAE4] transition-colors"
-                  >
-                    {expanded[c.id] ? <CaretDown size={14} /> : <CaretRight size={14} />}
-                  </button>
-                  <button
-                    onClick={e => { e.stopPropagation(); openEdit(c) }}
-                    className="p-2 rounded-lg text-[#9E9C93] hover:text-[#141513] hover:bg-[#ECEAE4] transition-colors"
-                  >
-                    <PencilSimple size={14} />
-                  </button>
-                  <button
-                    onClick={e => { e.stopPropagation(); setDeleteId(c.id) }}
-                    className="p-2 rounded-lg text-[#9E9C93] hover:text-[#F14E23] hover:bg-[#FDECE7] transition-colors"
-                  >
-                    <Trash size={14} />
-                  </button>
-                </div>
-              </div>
 
-              {/* Subcategories */}
-              {expanded[c.id] && c.subcategories.length > 0 && (
-                <div className="px-4 pb-4 border-t border-[#ECEAE4] pt-3">
-                  <div className="text-[10px] text-[#9E9C93] mb-2 font-semibold uppercase tracking-wider">Subkategori</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {c.subcategories.map((s, i) => (
-                      <span key={i} className="text-xs px-2.5 py-1 bg-[#F4F3EF] border border-[#E6E4DD] text-[#6B6961] rounded-full">{s}</span>
-                    ))}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(c.id)}
+                      aria-expanded={isExpanded}
+                      aria-label={
+                        isExpanded
+                          ? `Tutup subkategori ${c.name}`
+                          : `Lihat subkategori ${c.name}`
+                      }
+                      className="p-1.5 rounded-lg text-[#5F605A] hover:text-[#141513] hover:bg-[#F7F6F2] transition-colors cursor-pointer"
+                    >
+                      {isExpanded ? (
+                        <CaretDown size={14} weight="bold" />
+                      ) : (
+                        <CaretRight size={14} weight="bold" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(c)}
+                      aria-label={`Edit ${c.name}`}
+                      className="p-1.5 rounded-lg text-[#8F9089] hover:text-[#141513] hover:bg-[#F7F6F2] transition-colors cursor-pointer"
+                    >
+                      <PencilSimple size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(c)}
+                      aria-label={`Hapus ${c.name}`}
+                      className="p-1.5 rounded-lg text-[#8F9089] hover:text-[#F14E23] hover:bg-[#FFF0EB] transition-colors cursor-pointer"
+                    >
+                      <Trash size={14} />
+                    </button>
                   </div>
                 </div>
-              )}
 
-              {expanded[c.id] && c.subcategories.length === 0 && (
-                <div className="px-4 pb-4 border-t border-[#ECEAE4] pt-3">
-                  <p className="text-xs text-[#9E9C93]">Tidak ada subkategori</p>
-                </div>
-              )}
+                {isExpanded && (
+                  <div className="border-t border-[#F0EFE9] px-4 pt-3 pb-4 flex flex-col gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.07em] text-[#8F9089]">
+                      SUBKATEGORI
+                    </span>
+                    {subcategories.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {subcategories.map((sub, idx) => (
+                          <span
+                            key={`${c.id}-${sub}-${idx}`}
+                            className="bg-[#F7F6F2] text-[#5F605A] text-[11.5px] font-medium px-2.5 py-[5px] rounded-full"
+                          >
+                            {sub}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11.5px] text-[#8F9089]">
+                        Belum ada subkategori. Klik edit untuk menambahkan.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="fm-card px-5 py-10 text-center">
+          <p className="text-sm font-semibold text-[#141513]">Tidak ada kategori ditemukan</p>
+          <p className="text-xs text-[#8F9089] mt-1">
+            {search.trim()
+              ? 'Coba ubah kata kunci pencarian atau filter tipe kategori.'
+              : 'Tambahkan kategori baru untuk mulai mengelompokkan transaksi.'}
+          </p>
+          {!search.trim() && (
+            <div className="mt-4">
+              <Button variant="primary" onClick={openAdd}>
+                <Plus size={14} weight="bold" />
+                <span>Tambah kategori</span>
+              </Button>
             </div>
-          )
-        })}
-      </div>
-
-      {filtered.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-sm text-[#9E9C93]">Tidak ada kategori ditemukan</p>
+          )}
         </div>
       )}
 
-      {/* Mobile FAB */}
-      <button
-        onClick={openAdd}
-        className="md:hidden fixed bottom-20 right-4 z-30 w-13 h-13 rounded-full fm-cta-vermilion flex items-center justify-center transition-all"
+      {/* Add / Edit Category ModalSheet (28:954) */}
+      <ModalSheet
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title={editId ? 'Edit Kategori' : 'Tambah Kategori'}
+        maxWidth="max-w-md"
       >
-        <Plus size={22} weight="bold" />
-      </button>
+        <form onSubmit={save} className="space-y-3.5">
+          {formError && (
+            <div className="px-3.5 py-2.5 rounded-[12px] bg-[#FFF0EB] text-[#F14E23] text-xs font-medium">
+              {formError}
+            </div>
+          )}
 
-      {/* Add/Edit Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#141513]/45 backdrop-blur-[2px]" onClick={() => setShowModal(false)}>
-          <div className="bg-[#F4F3EF] rounded-t-3xl sm:rounded-2xl border border-[#E6E4DD] w-full max-w-lg sm:mx-4 p-6 max-h-[90vh] overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-[#141513]">{editId ? 'Edit Kategori' : 'Tambah Kategori'}</h2>
-              <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-full bg-white border border-[#E6E4DD] flex items-center justify-center text-[#6B6961] hover:text-[#141513]">
-                <X size={16} />
+          <div>
+            <label
+              htmlFor="category-name"
+              className="text-[11.5px] font-semibold text-[#5F605A] mb-1.5 block"
+            >
+              Nama Kategori
+            </label>
+            <input
+              id="category-name"
+              type="text"
+              placeholder="Contoh: Makanan & Minuman"
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              className="w-full px-3 py-2.5 text-[13px] font-medium text-[#141513] placeholder:text-[#8F9089] bg-white border border-[#E6E4DD] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#141513]/15"
+            />
+          </div>
+
+          <div>
+            <span className="text-[11.5px] font-semibold text-[#5F605A] mb-1.5 block">
+              Tipe Kategori
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, type: 'expense' }))}
+                className={`py-2.5 px-3 text-[12.5px] rounded-[14px] border transition-colors cursor-pointer ${
+                  form.type === 'expense'
+                    ? 'bg-[#F14E23] border-[#F14E23] text-white font-bold'
+                    : 'bg-white border-[#E6E4DD] text-[#5F605A] font-medium hover:border-[#D0CEC6]'
+                }`}
+              >
+                Pengeluaran
+              </button>
+              <button
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, type: 'income' }))}
+                className={`py-2.5 px-3 text-[12.5px] rounded-[14px] border transition-colors cursor-pointer ${
+                  form.type === 'income'
+                    ? 'bg-[#356000] border-[#356000] text-white font-bold'
+                    : 'bg-white border-[#E6E4DD] text-[#5F605A] font-medium hover:border-[#D0CEC6]'
+                }`}
+              >
+                Pemasukan
               </button>
             </div>
+          </div>
 
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Nama Kategori</label>
-                <input type="text" placeholder="Contoh: Makanan, Gaji" value={form.name}
-                  onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
-              </div>
+          <div>
+            <span className="text-[11.5px] font-semibold text-[#5F605A] mb-1.5 block">
+              Warna Kategori
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {availableSwatches.map((swatch) => {
+                const selected = form.color?.toLowerCase() === swatch.toLowerCase()
+                return (
+                  <button
+                    key={swatch}
+                    type="button"
+                    aria-label={`Pilih warna ${swatch}`}
+                    aria-pressed={selected}
+                    onClick={() => setForm((f) => ({ ...f, color: swatch }))}
+                    className={`w-[30px] h-[30px] rounded-[10px] transition-all cursor-pointer ${
+                      selected
+                        ? 'border-2 border-[#141513] ring-2 ring-offset-1 ring-[#141513]/25'
+                        : 'border border-black/10 hover:scale-105'
+                    }`}
+                    style={{ backgroundColor: swatch }}
+                  />
+                )
+              })}
+            </div>
+          </div>
 
-              <div>
-                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Tipe</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { key: 'income', label: 'Pemasukan' },
-                    { key: 'expense', label: 'Pengeluaran' },
-                  ].map(t => (
+          <div>
+            <label
+              htmlFor="category-subcategories"
+              className="text-[11.5px] font-semibold text-[#5F605A] mb-1.5 block"
+            >
+              Subkategori (pisahkan dengan koma)
+            </label>
+            <input
+              id="category-subcategories"
+              type="text"
+              placeholder="Makan Siang, Makan Malam, Kopi"
+              value={form.subcategories}
+              onChange={(e) => setForm((f) => ({ ...f, subcategories: e.target.value }))}
+              className="w-full px-3 py-2.5 text-[13px] font-medium text-[#141513] placeholder:text-[#8F9089] bg-white border border-[#E6E4DD] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#141513]/15"
+            />
+            {parsedFormSubcategories.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {parsedFormSubcategories.map((sub) => (
+                  <span
+                    key={sub}
+                    className="inline-flex items-center gap-1 bg-white border border-[#E6E4DD] text-[#5F605A] text-[11px] font-medium pl-2.5 pr-1.5 py-1 rounded-full"
+                  >
+                    <span>{sub}</span>
                     <button
-                      key={t.key}
-                      onClick={() => setForm(f => ({ ...f, type: t.key }))}
-                      className={`px-3 py-2.5 text-sm rounded-xl border transition-colors ${
-                        form.type === t.key
-                          ? 'border-[#141513] bg-[#141513] text-white font-semibold'
-                          : 'border-[#E6E4DD] bg-white text-[#6B6961] hover:border-[#D0CEC6]'
-                      }`}
+                      type="button"
+                      onClick={() => removeFormSubcategory(sub)}
+                      aria-label={`Hapus subkategori ${sub}`}
+                      className="text-[#8F9089] hover:text-[#F14E23] cursor-pointer"
                     >
-                      {t.label}
+                      <X size={11} weight="bold" />
                     </button>
-                  ))}
-                </div>
+                  </span>
+                ))}
               </div>
-
-              <div>
-                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">Warna</label>
-                <div className="flex gap-2 flex-wrap">
-                  {['#356000', '#0891b2', '#7c3aed', '#E8A422', '#F14E23', '#ea580c', '#db2777', '#3568E8', '#be123c', '#4f46e5', '#0d9488', '#78716c'].map(c => (
-                    <button
-                      key={c}
-                      onClick={() => setForm(f => ({ ...f, color: c }))}
-                      className={`w-8 h-8 rounded-full transition-all ${form.color === c ? 'ring-2 ring-offset-2 ring-[#141513]' : ''}`}
-                      style={{ backgroundColor: c }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-[#6B6961] mb-1.5 block">
-                  Subkategori <span className="text-[#9E9C93] font-normal">(pisahkan dengan koma)</span>
-                </label>
-                <input type="text" placeholder="Makan Siang, Makan Malam, Cemilan" value={form.subcategories}
-                  onChange={e => setForm(f => ({ ...f, subcategories: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E6E4DD] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#141513]/20" />
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 mt-6">
-              <button onClick={() => setShowModal(false)} className="px-4 py-2.5 text-sm font-medium text-[#6B6961] bg-white border border-[#E6E4DD] rounded-full hover:bg-[#ECEAE4] transition-colors">Batal</button>
-              <button onClick={save} className="px-5 py-2.5 text-sm font-semibold rounded-full fm-cta-vermilion transition-all">Simpan</button>
-            </div>
+            )}
           </div>
-        </div>
-      )}
 
-      {/* Delete Confirmation */}
-      {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141513]/45 backdrop-blur-[2px]" onClick={() => setDeleteId(null)}>
-          <div className="bg-[#F4F3EF] rounded-2xl border border-[#E6E4DD] w-full max-w-sm mx-4 p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-bold text-[#141513] mb-2">Hapus Kategori?</h3>
-            <p className="text-sm text-[#6B6961]">Data yang sudah dihapus tidak dapat dikembalikan.</p>
-            <div className="flex justify-end gap-3 mt-5">
-              <button onClick={() => setDeleteId(null)} className="px-4 py-2 text-sm font-medium text-[#6B6961] bg-white border border-[#E6E4DD] rounded-full hover:bg-[#ECEAE4] transition-colors">Batal</button>
-              <button onClick={confirmDelete} className="px-4 py-2 text-sm font-semibold rounded-full fm-cta-vermilion transition-all">Hapus</button>
-            </div>
+          <div className="flex gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowModal(false)}
+              className="flex-1 py-3 px-4 bg-white border border-[#E6E4DD] rounded-full text-[13px] font-semibold text-[#141513] hover:bg-[#F7F6F2] transition-colors cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 py-3 px-4 fm-cta-vermilion rounded-full text-[13px] font-bold disabled:opacity-50 cursor-pointer"
+            >
+              {saving ? 'Menyimpan...' : 'Simpan Kategori'}
+            </button>
           </div>
+        </form>
+      </ModalSheet>
+
+      {/* Delete Confirmation ModalSheet */}
+      <ModalSheet
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Hapus Kategori?"
+        maxWidth="max-w-sm"
+      >
+        <p className="text-sm text-[#5F605A]">
+          Kategori <span className="font-semibold text-[#141513]">{deleteTarget?.name}</span> akan
+          dihapus. Data yang sudah dihapus tidak dapat dikembalikan.
+        </p>
+        <div className="flex gap-2.5 mt-5">
+          <button
+            type="button"
+            onClick={() => setDeleteTarget(null)}
+            className="flex-1 py-2.5 px-4 bg-white border border-[#E6E4DD] rounded-full text-[13px] font-semibold text-[#141513] hover:bg-[#F7F6F2] transition-colors cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={confirmDelete}
+            disabled={saving}
+            className="flex-1 py-2.5 px-4 fm-cta-vermilion rounded-full text-[13px] font-bold disabled:opacity-50 cursor-pointer"
+          >
+            {saving ? 'Menghapus...' : 'Hapus'}
+          </button>
         </div>
-      )}
+      </ModalSheet>
     </div>
   )
 }

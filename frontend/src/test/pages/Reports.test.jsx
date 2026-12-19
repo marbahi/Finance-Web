@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Reports from '../../pages/Reports'
 
@@ -27,10 +27,10 @@ describe('Reports', () => {
 
   it('menampilkan tab navigasi', () => {
     render(<MemoryRouter><Reports /></MemoryRouter>)
-    expect(screen.getByText('Ringkasan')).toBeInTheDocument()
-    expect(screen.getByText('Pemasukan')).toBeInTheDocument()
-    expect(screen.getByText('Pengeluaran')).toBeInTheDocument()
-    expect(screen.getByText('Kekayaan')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Ringkasan' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Pemasukan' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Pengeluaran' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Kekayaan' })).toBeInTheDocument()
   })
 
   it('menampilkan summary cards di tab Ringkasan', () => {
@@ -38,7 +38,7 @@ describe('Reports', () => {
     expect(screen.getByText('Total Pemasukan')).toBeInTheDocument()
     expect(screen.getByText('Total Pengeluaran')).toBeInTheDocument()
     expect(screen.getByText('Total Transfer')).toBeInTheDocument()
-    expect(screen.getByText('Selisih')).toBeInTheDocument()
+    expect(screen.getByText('Selisih Bersih')).toBeInTheDocument()
   })
 
   it('menampilkan preset periode dan navigasi tahun', () => {
@@ -67,5 +67,53 @@ describe('Reports', () => {
 
     await user.click(screen.getByRole('button', { name: /ekspor/i }))
     expect(window.URL.createObjectURL).toHaveBeenCalled()
+  })
+
+  it('dapat berpindah tab Pemasukan, Pengeluaran, dan Kekayaan', async () => {
+    const user = userEvent.setup()
+    render(<MemoryRouter><Reports /></MemoryRouter>)
+
+    await user.click(screen.getByRole('tab', { name: 'Pemasukan' }))
+    expect(screen.getByText('Sumber Pemasukan')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Pengeluaran' }))
+    expect(screen.getByText('Pengeluaran per Kategori')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Kekayaan' }))
+    expect(screen.getByText('Saldo Dompet')).toBeInTheDocument()
+    expect(screen.getByText('Total Aset')).toBeInTheDocument()
+  })
+
+  it('membuka menu mobile dan sheet ekspor laporan CSV', async () => {
+    const user = userEvent.setup()
+    const openMobileMenu = vi.fn()
+
+    function Wrapper() {
+      return <Outlet context={{ openMobileMenu }} />
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/reports']}>
+        <Routes>
+          <Route element={<Wrapper />}>
+            <Route path="reports" element={<Reports />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Buka menu' }))
+    expect(openMobileMenu).toHaveBeenCalledTimes(1)
+
+    await user.click(screen.getByRole('button', { name: 'Unduh laporan CSV' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('Ekspor Laporan CSV')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('radio', { name: /Pengeluaran per Kategori/i }))
+    await user.selectOptions(screen.getByLabelText('Periode ekspor'), 'last6')
+    await user.click(screen.getByRole('button', { name: 'Unduh CSV' }))
+
+    expect(window.URL.createObjectURL).toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

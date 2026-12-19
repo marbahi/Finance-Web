@@ -64,9 +64,9 @@ describe('Full App Flow', () => {
 
     clickNav('Dompet')
 
-    expect(screen.getByText('Total Saldo')).toBeInTheDocument()
-    expect(screen.getByText('Total Aset')).toBeInTheDocument()
-    expect(screen.getByText('Total Hutang')).toBeInTheDocument()
+    expect(screen.getAllByText(/Total saldo bersih/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Total Aset').length).toBeGreaterThan(0)
+    expect(screen.getByText('Total Hutang Kartu Kredit')).toBeInTheDocument()
   })
 
   it('menampilkan data dompet setelah navigasi', () => {
@@ -74,7 +74,7 @@ describe('Full App Flow', () => {
 
     expect(screen.getAllByText('Kartu Kredit').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('Jatuh Tempo')).toBeInTheDocument()
-    expect(screen.getByText('2026-08-15')).toBeInTheDocument()
+    expect(screen.getByText('15 Agu 2026')).toBeInTheDocument()
   })
 
   it('sidebar tetap terlihat setelah navigasi', () => {

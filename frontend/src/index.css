@@ -1,15 +1,49 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+:root {
+  --bg-canvas: #F4F3EF;
+  --surface-card: #FFFFFF;
+  --surface-muted: #F7F6F2;
+  --surface-obsidian: #141513;
+
+  --ink-primary: #141513;
+  --ink-secondary: #5F605A;
+  --ink-muted: #8F9089;
+  --ink-inverse: #FAFAF7;
+  --ink-inverse-muted: #9B9D96;
+
+  --border-hairline: #E6E4DD;
+  --border-subtle: #F0EFE9;
+
+  --accent-lime: #A7E344;
+  --accent-lime-ink: #356000;
+  --accent-lime-soft: #EEF9D9;
+  --accent-vermilion: #F14E23;
+  --accent-vermilion-soft: #FFF0EB;
+  --accent-cobalt: #3568E8;
+  --accent-cobalt-soft: #EDF3FF;
+  --accent-amber: #E8A422;
+  --accent-amber-soft: #FFF6E0;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+}
+
 @theme {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Brand & Surface Tokens aligned with Figma Design System */
   --color-canvas: #F4F3EF;
+  --color-card-muted: #F7F6F2;
   --color-obsidian: #141513;
   --color-hairline: #E6E4DD;
   --color-muted-surface: #ECEAE4;
+  --color-ink-secondary: #5F605A;
+  --color-ink-muted: #8F9089;
   --color-lime: #A7E344;
   --color-lime-ink: #356000;
   --color-vermilion: #F14E23;
@@ -31,8 +65,8 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: #F4F3EF;
-  color: #141513;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -43,25 +77,68 @@ body,
 }
 
 .fm-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E6E4DD;
-  border-radius: 1.125rem;
-  box-shadow: 0 2px 10px -2px rgba(20, 21, 19, 0.04);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(20, 21, 19, 0.04), 0 8px 24px rgba(20, 21, 19, 0.04);
+}
+
+.fm-card-muted {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
 }
 
 .fm-hero {
-  background-color: #141513;
-  color: #FFFFFF;
-  border-radius: 1.25rem;
+  background-color: var(--surface-obsidian);
+  color: var(--ink-inverse);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.5rem;
   box-shadow: 0 12px 28px -8px rgba(20, 21, 19, 0.22);
 }
 
 .fm-cta-vermilion {
-  background-color: #F14E23;
+  background-color: var(--accent-vermilion);
   color: #FFFFFF;
-  box-shadow: 0 6px 16px -4px rgba(241, 78, 35, 0.38);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 6px 16px -2px rgba(241, 78, 35, 0.28);
+  transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
 .fm-cta-vermilion:hover {
   background-color: #DC4118;
+}
+
+.fm-pill-btn {
+  background-color: var(--surface-card);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-pill);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.fm-pill-btn:hover {
+  background-color: var(--surface-muted);
+}
+
+.fm-hatched {
+  background-color: var(--surface-card);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(20, 21, 19, 0.07) 0,
+    rgba(20, 21, 19, 0.07) 2px,
+    transparent 2px,
+    transparent 7px
+  );
+}
+
+.fm-hatched-amber {
+  background-color: #FFFDF5;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(232, 164, 34, 0.24) 0,
+    rgba(232, 164, 34, 0.24) 2px,
+    transparent 2px,
+    transparent 7px
+  );
 }
